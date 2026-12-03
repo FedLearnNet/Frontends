@@ -69,7 +69,7 @@
         <div class="connector-imports">
           <app-import-activity-chip [activity]="activity"/>
           @if (activity.finishedAt) {
-            <button mat-icon-button type="button" aria-label="Close" (click)="dismissImport(activity.importId)">
+            <button mat-icon-button type="button" [attr.aria-label]="'BUTTON.CLOSE' | translate" (click)="dismissImport(activity.importId)">
               <mat-icon>close</mat-icon>
             </button>
           }
