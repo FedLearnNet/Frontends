@@ -65,10 +65,13 @@
     </mat-drawer>
 
     <mat-drawer-content>
-      @if (ongoingImports().length) {
+      @if (latestImport(); as activity) {
         <div class="connector-imports">
-          @for (activity of ongoingImports(); track activity.importId) {
-            <app-import-activity-chip [activity]="activity"/>
+          <app-import-activity-chip [activity]="activity"/>
+          @if (activity.finishedAt) {
+            <button mat-icon-button type="button" [attr.aria-label]="'BUTTON.CLOSE' | translate" (click)="dismissImport(activity.importId)">
+              <mat-icon>close</mat-icon>
+            </button>
           }
         </div>
       }
@@ -133,6 +136,7 @@
                   [stepIndex]="stage.stepIndex"
                   [transformer]="getTransformer()"
                   [stage]="stage"
+                  [previewRows]="previewRows()"
                   (finished)="applyTransform()"
                   (openBlockingStep)="openTransformStep($event)"/>
               }
@@ -151,6 +155,8 @@
                                  [loading]="step.previewRunning ?? false"
                                  [headerAction]="false"
                                  [renewColumns]="true"
+                                 [previewRows]="previewRows()"
+                                 (previewRowsChange)="changePreviewRows($event)"
                                  [calledColumns]="getTransformedColumns()"/>
             } @else {
               <lib-skeleton-loader></lib-skeleton-loader>
