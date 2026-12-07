@@ -5,6 +5,7 @@ export interface SystemComputingInfoReducedDTO {
 }
 
 export interface SystemComputingInfoDTO extends SystemComputingInfoReducedDTO {
+  flNetSoftwareVersion?: string;
   gpuAvailable: boolean;
   cpuDetails?: {modelName: string; logicalCores: number; architecture: string;
     usedCores: number; freeCores: number; usagePercent: number};
@@ -17,4 +18,8 @@ export interface QueryPartnerSystemDTO {
   id: number;
   system?: SystemComputingInfoReducedDTO;
   supportedModes?: ('FEDERATED' | 'TRE')[];
+  // only sent when the client allows TRE
+  count?: number;
+  // Keycloak name of the client, only when it allows TRE and shares it
+  clientName?: string;
 }
