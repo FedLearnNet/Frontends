@@ -6,7 +6,6 @@ import {
 } from "@shared-lib/modules/app-execution/components/app-run-hyperparameter/app-run-hyperparameter.component";
 import {AppRunInputComponent} from "@shared-lib/modules/app-execution/components/app-run-input/app-run-input.component";
 import {
-  ToolConfigDataType,
   ToolHyperParamConfigDTO,
   ToolInputConfigDTO
 } from "@shared-lib/modules/app-execution/dto/config";
@@ -21,10 +20,10 @@ import {isAppBasedUploadSettings} from "../../../../../helper/connector-config-h
 import {AppBasedUploadSettings} from "../../../../../models/input-config";
 import {MatSnackBar} from "@angular/material/snack-bar";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {catchError} from "rxjs";
-import {ConnectorUploadService} from "../../../../../services/connector-upload.service";
+import {catchError, EMPTY, filter, finalize, map} from "rxjs";
+import {FileService} from "@shared-lib/modules/files/store/file.service";
+import {FileDTO} from "@shared-lib/modules/files/dto/file";
 import {ConnectorDTO} from "../../../../../dto/connector";
-import {ConnectorFilesDTO} from "../../../../../dto/upload-info";
 import {NetworkAccessWarningComponent} from "@shared-lib/components/network-access-warning/network-access-warning.component";
 import {networkAccessOf} from "@shared-lib/modules/store/model/network-access";
 
@@ -49,7 +48,7 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
   private readonly store: Store = inject(Store);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate: TranslateService = inject(TranslateService);
-  private readonly uploadService = inject(ConnectorUploadService);
+  private readonly fileService = inject(FileService);
 
   readonly cohortId = input<number>();
   // eslint-disable-next-line @angular-eslint/no-input-rename -- public name belongs to the linkedSignal below
@@ -72,6 +71,7 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
 
   inputValid: boolean = true;
   hyperParamValid: boolean = true;
+  private pendingUploads = 0;
 
   constructor() {
     effect(() => {
@@ -104,10 +104,13 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
         if (!s) {
           s = {} as any;
         }
-        s!.appImage = appDetail.imageName!;
-        s!.appVersionId = appDetail.latestVersionId!;
+        const resolvedImage = appDetail.imageName || appDetail.versions?.[0]?.imageName;
+        if (resolvedImage) {
+          s!.appImage = resolvedImage;
+        }
+        s!.appVersionId = appDetail.latestVersionId ?? appDetail.versions?.[0]?.id ?? s!.appVersionId;
         s!.appTitle = appDetail.name;
-        return s;
+        return {...s!};
       });
     });
   }
@@ -156,7 +159,7 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
         allValid = false;
       }
       if (this.isFileValue(data[name])) {
-        this.onFileSelected(name, data[name], entry);
+        this.onFileSelected(name, data[name]);
       }
     });
     this.inputValid = allValid;
@@ -170,11 +173,7 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
     return (Array.isArray(v) && v.length > 0 && v.every((x) => x instanceof File))
   }
 
-  getCohortId(): number | undefined {
-    return this.config().cohortId ?? this.cohortId();
-  }
-
-  onFileSelected(key: string, value: File | FileList | File[], entry?: ToolInputConfigDTO): void {
+  onFileSelected(key: string, value: File | FileList | File[]): void {
     const file: File | null =
       value instanceof File ? value :
         value instanceof FileList ? (value.item(0) ?? null) :
@@ -183,38 +182,30 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
 
     if (!file) return;
 
-    const cohortId = this.getCohortId();
-    if (cohortId == null) {
-      this.snackBar.open(
-        this.translate.instant('ERROR.ERROR_OCCURRED_PLEASE_TRY_AGAIN'),
-        this.translate.instant('BUTTON.CLOSE'), {
-          duration: 5000,
-          verticalPosition: 'top',
-        });
-      return;
-    }
-
-    // PATH → opaque. CSV and other types → normal tabular upload (old behaviour).
-    const opaque = entry?.type === ToolConfigDataType.PATH;
-    this.uploadService.uploadFile(cohortId, file, false, false, opaque ? {opaque: true} : undefined).pipe(
+    // Upload tool inputs through the general /files/upload store so the connector tabular analyzer is untouched.
+    this.pendingUploads++;
+    this.fileService.upload(file).pipe(
+      filter(event => !event.inProgress && !!event.result?.id),
+      map(event => event.result as FileDTO),
       catchError((error) => {
         console.error(this.translate.instant('ERROR.ERROR_IMPORTING_FILE'), error);
-        this.snackBar.open(
-          this.translate.instant('ERROR.ERROR_OCCURRED_PLEASE_TRY_AGAIN'),
-          this.translate.instant('BUTTON.CLOSE'), {
-            duration: 5000,
-            verticalPosition: 'top',
-          });
-        throw error;
+        if (this.isFileValue(this.inputs[key])) {
+          delete this.inputs[key];
+          this.inputValid = false;
+        }
+        return EMPTY;
+      }),
+      finalize(() => {
+        this.pendingUploads = Math.max(0, this.pendingUploads - 1);
       })
-    ).subscribe((response: ConnectorFilesDTO): void => {
-      this.inputs[key] = response.id;
+    ).subscribe((uploaded: FileDTO): void => {
+      this.inputs[key] = uploaded.id;
       this.inputValid = true;
     });
   }
 
   get isValid(): boolean {
-    return this.inputValid && this.hyperParamValid;
+    return this.inputValid && this.hyperParamValid && this.pendingUploads === 0;
   }
 
   getHyperParamName(hyperparam: ToolHyperParamConfigDTO): string {
