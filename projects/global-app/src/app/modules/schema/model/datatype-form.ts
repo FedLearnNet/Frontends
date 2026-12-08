@@ -1,5 +1,5 @@
-import {DataTypeNodeDTO, DataTypes} from "@global-app/schema/dto/datatype";
-import {required, schema} from "@angular/forms/signals";
+import {DataTypeNodeDTO, DataTypes, DataTypeValidationDTO} from "@global-app/schema/dto/datatype";
+import {applyEach, required, schema} from "@angular/forms/signals";
 
 export type DatatypeForm = Required<DataTypeNodeDTO>;
 
@@ -17,7 +17,13 @@ export const datatypeFormInitValue: DatatypeForm = {
   schemaIds: []
 }
 
+export const datatypeValidationSchema = schema<DataTypeValidationDTO>((path) => {
+  required(path.name);
+  required(path.validator, {when: ({valueOf}) => !!valueOf(path.name)});
+})
+
 export const datatypeFormSchema = schema<DatatypeForm>((path) => {
   required(path.name);
   required(path.type);
+  applyEach(path.validations, datatypeValidationSchema);
 })

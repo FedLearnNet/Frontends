@@ -1,28 +1,30 @@
 <form [formRoot]="dataTypeForm" novalidate>
+  @let formValue = dataTypeForm().value();
+
   <lib-header
     [title]="pageTitle()"
     [description]="pageDescription()"
     [enableGoBack]="true"
     [locationBack]="true"
-    [enableSkeleton]="loading()">
+    [enableSkeleton]="dataTypeResource.isLoading()">
     <div suffix class="datatype-header__actions">
-      <lib-badge [text]="dataTypeForm().value().type" color="GRAY" [border]="true"></lib-badge>
+      <lib-badge [text]="formValue.type" color="GRAY" [border]="true"></lib-badge>
 
-      @if (dataTypeForm().value().isRequired) {
+      @if (formValue.isRequired) {
         <lib-badge text="Required" color="BLUE" [border]="true"></lib-badge>
       }
-      @if (dataTypeForm().value().allowNullValues) {
+      @if (formValue.allowNullValues) {
         <lib-badge text="Nulls allowed" color="GREEN" [border]="true"></lib-badge>
       } @else {
         <lib-badge text="No nulls" color="ORANGE" [border]="true"></lib-badge>
       }
 
-      <lib-btn type="SAVE" [btnType]="'submit'" [loading]="saving()" (clicked)="save()"></lib-btn>
+      <lib-btn type="SAVE" [btnType]="'submit'" [loading]="dataTypeForm().submitting()"></lib-btn>
 
     </div>
   </lib-header>
 
-  <lib-page-wrapper [error]="error()" [isLoading]="loading()" [skeletonOnLoading]="true">
+  <lib-page-wrapper [error]="dataTypeResource.error()" [isLoading]="dataTypeResource.isLoading()" [skeletonOnLoading]="true">
     <div class="datatype-detail">
       <section class="datatype-detail__intro">
         <lib-info-card
@@ -40,15 +42,15 @@
         <div class="standard-summary">
           <div class="standard-summary__item">
             <span>Validation rules</span>
-            <strong>{{ dataTypeForm().value().validations.length }}</strong>
+            <strong>{{ formValue.validations.length }}</strong>
           </div>
           <div class="standard-summary__item">
             <span>Allowed values</span>
-            <strong>{{ dataTypeForm().value().options.length }}</strong>
+            <strong>{{ formValue.options.length }}</strong>
           </div>
           <div class="standard-summary__item">
             <span>Linked schemas</span>
-            <strong>{{ dataTypeForm().value().schemaIds.length }}</strong>
+            <strong>{{ formValue.schemaIds.length }}</strong>
           </div>
         </div>
       </section>
@@ -124,79 +126,79 @@
               <h2>{{ 'MENU.VALIDATIONS' | translate }}</h2>
               <p>Rules that run after null handling has accepted a concrete value.</p>
             </div>
-            @if (dataTypeForm().value().type !== DataTypes.CATEGORICAL) {
+            @if (formValue.type !== DataTypes.CATEGORICAL) {
               <lib-btn type="ADD" label="Add validator" variant="SECONDARY" (clicked)="addValidator()"></lib-btn>
             }
           </div>
 
-<!--          @if (data().type !== DataTypes.CATEGORICAL) {-->
-<!--            @if (data().validations.length) {-->
-<!--              <div class="validator-list">-->
-<!--                @for (validation of data().validations; track validation) {-->
-<!--                  <div class="validator-group">-->
-<!--                    <mat-form-field appearance="outline">-->
-<!--                      <mat-label>{{ 'GRID.TYPE' | translate }}</mat-label>-->
-<!--                      <mat-select [ngModel]="validation.name" (ngModelChange)="validation.name = $event" [disabled]="isDisabled()">-->
-<!--                        @for (validator of availableValidators(); track validator) {-->
-<!--                          <mat-option [value]="validator">{{ validator }}</mat-option>-->
-<!--                        }-->
-<!--                      </mat-select>-->
-<!--                    </mat-form-field>-->
+          @if (formValue.type !== DataTypes.CATEGORICAL) {
+            @if (formValue.validations.length) {
+              <div class="validator-list">
+                @for (validation of formValue.validations; track validation) {
+                  <div class="validator-group">
+                    <mat-form-field appearance="outline">
+                      <mat-label>{{ 'GRID.TYPE' | translate }}</mat-label>
+                      <mat-select [ngModel]="validation.name" (ngModelChange)="validation.name = $event" [disabled]="isDisabled()">
+                        @for (validator of availableValidators(); track validator) {
+                          <mat-option [value]="validator">{{ validator }}</mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
 
-<!--                    @if (validation.name) {-->
-<!--                      <mat-form-field appearance="outline">-->
-<!--                        <mat-label>{{ 'GRID.CHECK_VALUE' | translate }}</mat-label>-->
-<!--                        <input-->
-<!--                          matInput-->
-<!--                          [placeholder]="('GRID.CHECK_VALUE' | translate)"-->
-<!--                          [ngModel]="validation.validator"-->
-<!--                          (ngModelChange)="validation.validator = $event"-->
-<!--                          [disabled]="isDisabled()">-->
-<!--                      </mat-form-field>-->
-<!--                    }-->
+                    @if (validation.name) {
+                      <mat-form-field appearance="outline">
+                        <mat-label>{{ 'GRID.CHECK_VALUE' | translate }}</mat-label>
+                        <input
+                          matInput
+                          [placeholder]="('GRID.CHECK_VALUE' | translate)"
+                          [ngModel]="validation.validator"
+                          (ngModelChange)="validation.validator = $event"
+                          [disabled]="isDisabled()">
+                      </mat-form-field>
+                    }
 
-<!--                    <mat-form-field appearance="outline">-->
-<!--                      <mat-label>{{ 'GRID.ERROR_MESSAGE' | translate }}</mat-label>-->
-<!--                      <input-->
-<!--                        matInput-->
-<!--                        [placeholder]="('GRID.ERROR_MESSAGE' | translate)"-->
-<!--                        [ngModel]="validation.message"-->
-<!--                        (ngModelChange)="validation.message = $event"-->
-<!--                        [disabled]="isDisabled()">-->
-<!--                    </mat-form-field>-->
-<!--                  </div>-->
-<!--                }-->
-<!--              </div>-->
-<!--            } @else {-->
-<!--              <div class="datatype-panel__empty">No validators configured for this datatype.</div>-->
-<!--            }-->
-<!--          } @else {-->
-<!--            <mat-form-field class="full-width" appearance="outline">-->
-<!--              <mat-label>{{ 'GRID.ALLOWED_VALUES' | translate }}</mat-label>-->
-<!--              <mat-chip-grid #chipGrid aria-label="Add allowed Values">-->
-<!--                @for (option of data().options; track option) {-->
-<!--                  <mat-chip-row-->
-<!--                    (removed)="removeOption(option)"-->
-<!--                    [editable]="!isDisabled()"-->
-<!--                    (edited)="editOption(option, $event)"-->
-<!--                    [aria-description]="'press enter to edit ' + option">-->
-<!--                    {{ option }}-->
-<!--                    @if (!isDisabled()) {-->
-<!--                      <button matChipRemove [attr.aria-label]="'remove ' + option">-->
-<!--                        <mat-icon>cancel</mat-icon>-->
-<!--                      </button>-->
-<!--                    }-->
-<!--                  </mat-chip-row>-->
-<!--                }-->
-<!--                <input-->
-<!--                  [matChipInputFor]="chipGrid"-->
-<!--                  [matChipInputSeparatorKeyCodes]="separatorKeysCodes"-->
-<!--                  [matChipInputAddOnBlur]="true"-->
-<!--                  (matChipInputTokenEnd)="addOption($event)"-->
-<!--                  [disabled]="isDisabled()" />-->
-<!--              </mat-chip-grid>-->
-<!--            </mat-form-field>-->
-<!--          }-->
+                    <mat-form-field appearance="outline">
+                      <mat-label>{{ 'GRID.ERROR_MESSAGE' | translate }}</mat-label>
+                      <input
+                        matInput
+                        [placeholder]="('GRID.ERROR_MESSAGE' | translate)"
+                        [ngModel]="validation.message"
+                        (ngModelChange)="validation.message = $event"
+                        [disabled]="isDisabled()">
+                    </mat-form-field>
+                  </div>
+                }
+              </div>
+            } @else {
+              <div class="datatype-panel__empty">No validators configured for this datatype.</div>
+            }
+          } @else {
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>{{ 'GRID.ALLOWED_VALUES' | translate }}</mat-label>
+              <mat-chip-grid #chipGrid aria-label="Add allowed Values">
+                @for (option of dataTypeForm().value().options; track option) {
+                  <mat-chip-row
+                    (removed)="removeOption(option)"
+                    [editable]="!isDisabled()"
+                    (edited)="editOption(option, $event)"
+                    [aria-description]="'press enter to edit ' + option">
+                    {{ option }}
+                    @if (!isDisabled()) {
+                      <button matChipRemove [attr.aria-label]="'remove ' + option">
+                        <mat-icon>cancel</mat-icon>
+                      </button>
+                    }
+                  </mat-chip-row>
+                }
+                <input
+                  [matChipInputFor]="chipGrid"
+                  [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                  [matChipInputAddOnBlur]="true"
+                  (matChipInputTokenEnd)="addOption($event)"
+                  [disabled]="isDisabled()" />
+              </mat-chip-grid>
+            </mat-form-field>
+          }
         </mat-card>
 
         @if (dataTypeForm().value().id) {

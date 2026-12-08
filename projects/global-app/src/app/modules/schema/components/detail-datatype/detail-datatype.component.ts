@@ -22,6 +22,7 @@ import {MatCardModule} from "@angular/material/card";
 import {MatSlideToggleModule} from "@angular/material/slide-toggle";
 import {form, FormField, FormRoot} from "@angular/forms/signals";
 import {datatypeFormInitValue, datatypeFormSchema} from "@global-app/schema/model/datatype-form";
+import {httpResource} from "@angular/common/http";
 
 @Component({
   selector: 'app-detail-datatype',
@@ -57,8 +58,24 @@ export class DetailDatatypeComponent {
   private readonly dataTypeService = inject(DataTypeService);
 
   readonly dataTypeId = input<string>();
+  protected readonly dataTypeResource = this.dataTypeService.resource(this.dataTypeId);
 
   private readonly dataTypeFormValue = linkedSignal(() => {
+
+    if (this.dataTypeResource.hasValue()) {
+      const value = this.dataTypeResource.value();
+
+      return {
+        ...datatypeFormInitValue,
+        ...value,
+        validations: (value.validations ?? [])
+          .filter(validation => validation.name !== DataTypeValidationType.REQUIRED),
+        options: value.options ?? [],
+        allowNullValues: value.allowNullValues ?? true,
+        isRequired: value.isRequired ?? false,
+      }
+    }
+
     return datatypeFormInitValue;
   });
 
@@ -91,9 +108,9 @@ export class DetailDatatypeComponent {
     }
   });
 
-  readonly loading = signal<boolean>(false);
-  readonly saving = signal<boolean>(false);
-  readonly error = signal<string | null>(null);
+  // readonly loading = signal<boolean>(false);
+  // readonly saving = signal<boolean>(false);
+  // readonly error = signal<string | null>(null);
 
   toCheckValue: string = '';
 
@@ -151,7 +168,7 @@ export class DetailDatatypeComponent {
     // this.data().options = [];
   }
 
-  save(): void {
+  private async handleSubmit() {
     // const data = {
     //   ...this.data(),
     //   validations: this.data().validations.filter(validation =>
@@ -180,44 +197,6 @@ export class DetailDatatypeComponent {
     //   },
     // });
   }
-
-  // private loadDataType(id: string): void {
-  //   this.loading.set(true);
-  //   this.error.set(null);
-  //   this.dataTypeService.getById(id).subscribe({
-  //     next: (dataType) => {
-  //       this.data.set({
-  //         ...this.createEmptyDataType(),
-  //         ...dataType,
-  //         validations: (dataType.validations ?? []).filter(validation => validation.name !== DataTypeValidationType.REQUIRED),
-  //         options: dataType.options ?? [],
-  //         allowNullValues: dataType.allowNullValues ?? true,
-  //         isRequired: dataType.isRequired ?? false,
-  //       });
-  //       this.loading.set(false);
-  //     },
-  //     error: (err) => {
-  //       this.error.set(err?.message ?? 'Error loading datatype.');
-  //       this.loading.set(false);
-  //     },
-  //   });
-  // }
-
-  // private createEmptyDataType(): DataTypeNodeDTO {
-  //   const ontologyId = this.route.snapshot.queryParamMap.get('ontologyId');
-  //   const ontologyIds = ontologyId ? [ontologyId] : [];
-  //   return {
-  //     name: '',
-  //     description: '',
-  //     type: DataTypes.STRING,
-  //     allowNullValues: true,
-  //     isRequired: false,
-  //     validations: [],
-  //     options: [],
-  //     ontologyIds,
-  //     schemaIds: [],
-  //   };
-  // }
 
   protected pageDescription(): string {
     if (this.isDisabled()) {

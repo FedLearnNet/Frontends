@@ -1,9 +1,9 @@
 import {DEFAULT_DATAMODELER_API_PREFIX} from '@shared-lib/constants/datamodeler.constants';
-import {inject, Injectable} from '@angular/core';
+import {inject, Injectable, Signal} from '@angular/core';
 import {ApiService} from '@shared-lib/services/api.service';
 import {environment} from '@global-app/env/environment';
 import {catchError, map, Observable, of, tap} from 'rxjs';
-import {HttpParams} from "@angular/common/http";
+import {HttpParams, httpResource} from "@angular/common/http";
 import {
   DataTypeDetailDTO,
   DataTypeDetailFlatten,
@@ -31,6 +31,21 @@ export class DataTypeService {
     return this.apiService.get<DataTypeNodeDTO>(`${this.getBaseUrl()}${id}`).pipe(
       catchError((err) => this.errorSnackbarService.showSnackBar(err,
         this.translate.instant('ERROR.FAILED_TO_FETCH', {name: this.translate.instant('GRID.DATA_TYPE').toLowerCase()}))));
+  }
+
+  resource(id: Signal<string | undefined>) {
+    return httpResource<DataTypeNodeDTO>(() => {
+      const identifier = id();
+
+      if (!identifier) {
+        return undefined;
+      }
+
+      return {
+        url: `${this.getBaseUrl()}${identifier}`
+      }
+
+    })
   }
 
   getAll(page: number, pageSize: number, ontologyId?: string, search?: string): Observable<PaginatedResponse<DataTypeNodeDTO>> {
