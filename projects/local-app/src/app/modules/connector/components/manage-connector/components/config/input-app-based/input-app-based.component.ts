@@ -5,7 +5,10 @@ import {
   AppRunHyperparameterComponent
 } from "@shared-lib/modules/app-execution/components/app-run-hyperparameter/app-run-hyperparameter.component";
 import {AppRunInputComponent} from "@shared-lib/modules/app-execution/components/app-run-input/app-run-input.component";
-import {ToolHyperParamConfigDTO, ToolInputConfigDTO} from "@shared-lib/modules/app-execution/dto/config";
+import {
+  ToolHyperParamConfigDTO,
+  ToolInputConfigDTO
+} from "@shared-lib/modules/app-execution/dto/config";
 import {StoreActions} from "@shared-lib/modules/store/store/store.actions";
 import {selectSelectedApp, selectStoreError, selectStoreLoading} from "@shared-lib/modules/store/store/store.selectors";
 import {SkeletonLoaderComponent} from "@shared-lib/components/skeleton-loader/skeleton-loader.component";
@@ -17,10 +20,10 @@ import {isAppBasedUploadSettings} from "../../../../../helper/connector-config-h
 import {AppBasedUploadSettings} from "../../../../../models/input-config";
 import {MatSnackBar} from "@angular/material/snack-bar";
 import {TranslatePipe, TranslateService} from "@ngx-translate/core";
-import {catchError} from "rxjs";
-import {ConnectorUploadService} from "../../../../../services/connector-upload.service";
+import {catchError, EMPTY, filter, finalize, map} from "rxjs";
+import {FileService} from "@shared-lib/modules/files/store/file.service";
+import {FileDTO} from "@shared-lib/modules/files/dto/file";
 import {ConnectorDTO} from "../../../../../dto/connector";
-import {ConnectorFilesDTO} from "../../../../../dto/upload-info";
 import {NetworkAccessWarningComponent} from "@shared-lib/components/network-access-warning/network-access-warning.component";
 import {networkAccessOf} from "@shared-lib/modules/store/model/network-access";
 
@@ -45,7 +48,7 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
   private readonly store: Store = inject(Store);
   private readonly snackBar = inject(MatSnackBar);
   private readonly translate: TranslateService = inject(TranslateService);
-  private readonly uploadService = inject(ConnectorUploadService);
+  private readonly fileService = inject(FileService);
 
   // eslint-disable-next-line @angular-eslint/no-input-rename -- public name belongs to the linkedSignal below
   configInput = input.required<ConnectorDTO>({alias: 'config'});
@@ -67,6 +70,7 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
 
   inputValid: boolean = true;
   hyperParamValid: boolean = true;
+  private pendingUploads = 0;
 
   constructor() {
     effect(() => {
@@ -81,6 +85,10 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
       }
       if (inputConfig && isAppBasedUploadSettings(inputConfig)) {
         this.settings.set(inputConfig);
+        if (inputConfig.inputData && Object.keys(inputConfig.inputData).length > 0
+          && Object.keys(this.inputs).length === 0) {
+          this.inputs = {...inputConfig.inputData};
+        }
         if (!id && inputConfig.appVersionId) {
           this.store.dispatch(StoreActions.loadAppByVersion({appVersionId: inputConfig.appVersionId}));
         }
@@ -95,10 +103,13 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
         if (!s) {
           s = {} as any;
         }
-        s!.appImage = appDetail.imageName!;
-        s!.appVersionId = appDetail.latestVersionId!;
+        const resolvedImage = appDetail.imageName || appDetail.versions?.[0]?.imageName;
+        if (resolvedImage) {
+          s!.appImage = resolvedImage;
+        }
+        s!.appVersionId = appDetail.latestVersionId ?? appDetail.versions?.[0]?.id ?? s!.appVersionId;
         s!.appTitle = appDetail.name;
-        return s;
+        return {...s!};
       });
     });
   }
@@ -135,24 +146,43 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
   });
 
   changeInput(data: { [key: string]: any }): void {
-    let allValid = true;
     const input: ToolInputConfigDTO[] = this.appDetail()?.appConfig.input ?? [];
-    input.forEach((input) => {
-      const name = input.variableName ?? input.name;
-      const isRequired = input.required;
-      if (isRequired) {
-        if (!data[name] || data[name].length === 0) {
-          allValid = false;
-        }
+    const nextInputs: { [key: string]: any } = {...data};
+    const filesToUpload: Array<{ name: string; value: File | FileList | File[] }> = [];
+    input.forEach((entry) => {
+      const name = entry.variableName ?? entry.name;
+      if ((nextInputs[name] == null || nextInputs[name] === '') && typeof this.inputs[name] === 'number') {
+        nextInputs[name] = this.inputs[name];
       }
-      if (this.isFileValue(data[name])) {
-        this.onFileSelected(name, data[name]);
+      if (this.isFileValue(nextInputs[name])) {
+        filesToUpload.push({name, value: nextInputs[name]});
       }
     });
-    this.inputValid = allValid;
-    this.inputs = data;
+    this.inputs = nextInputs;
+    this.inputValid = this.areRequiredInputsPresent();
+    filesToUpload.forEach(({name, value}) => this.onFileSelected(name, value));
   }
 
+  private areRequiredInputsPresent(): boolean {
+    const input: ToolInputConfigDTO[] = this.appDetail()?.appConfig.input ?? [];
+    return input.every((entry) => {
+      if (!entry.required) {
+        return true;
+      }
+      const name = entry.variableName ?? entry.name;
+      const val = this.inputs[name];
+      if (val == null || val === '') {
+        return false;
+      }
+      if (typeof val === 'number') {
+        return true;
+      }
+      if (this.isFileValue(val)) {
+        return true;
+      }
+      return val.length !== 0;
+    });
+  }
 
   private isFileValue(v: any): v is File | FileList | File[] {
     if (!v) return false;
@@ -169,24 +199,31 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
             null;
 
     if (!file) return;
-    this.uploadService.uploadFile(this.config().cohortId!, file).pipe(
+
+    // Upload tool inputs through the general /files/upload store so the connector tabular analyzer is untouched.
+    this.pendingUploads++;
+    this.fileService.upload(file).pipe(
+      filter(event => !event.inProgress && !!event.result?.id),
+      map(event => event.result as FileDTO),
       catchError((error) => {
         console.error(this.translate.instant('ERROR.ERROR_IMPORTING_FILE'), error);
-        this.snackBar.open(
-          this.translate.instant('ERROR.ERROR_OCCURRED_PLEASE_TRY_AGAIN'),
-          this.translate.instant('BUTTON.CLOSE'), {
-            duration: 5000,
-            verticalPosition: 'top',
-          });
-        throw error;
+        if (this.isFileValue(this.inputs[key])) {
+          delete this.inputs[key];
+          this.inputValid = this.areRequiredInputsPresent();
+        }
+        return EMPTY;
+      }),
+      finalize(() => {
+        this.pendingUploads = Math.max(0, this.pendingUploads - 1);
       })
-    ).subscribe((response: ConnectorFilesDTO): void => {
-      this.inputs[key] = response.id;
+    ).subscribe((uploaded: FileDTO): void => {
+      this.inputs[key] = uploaded.id;
+      this.inputValid = this.areRequiredInputsPresent();
     });
   }
 
   get isValid(): boolean {
-    return this.inputValid && this.hyperParamValid;
+    return this.inputValid && this.hyperParamValid && this.pendingUploads === 0;
   }
 
   getHyperParamName(hyperparam: ToolHyperParamConfigDTO): string {
@@ -207,15 +244,22 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
     if (!inputConfig) {
       return false;
     }
+    if (Object.values(this.inputs).some(v => this.isFileValue(v))) {
+      this.snackBar.open(
+        this.translate.instant('WARNING.PLEASE_IMPORT_A_FILE'),
+        this.translate.instant('BUTTON.CLOSE'), {
+          duration: 5000,
+          verticalPosition: 'top',
+        });
+      return false;
+    }
     inputConfig.hyperParams = this.hyperParams();
-    inputConfig.inputData = this.inputs;
+    inputConfig.inputData = {...this.inputs};
     inputConfig.mode = "APP";
-    this.config.update(c => {
-      return {
-        ...c,
-        inputConfig: inputConfig
-      }
-    });
+    this.config.update(c => ({
+      ...c,
+      inputConfig: {...inputConfig},
+    }));
 
     this.configChange.emit(this.config());
     return true;
