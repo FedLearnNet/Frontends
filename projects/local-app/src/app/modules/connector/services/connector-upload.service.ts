@@ -28,7 +28,7 @@ export class ConnectorUploadService {
     file?: File,
     supportFile = false,
     _replaceFiles = false,
-    settings?: Partial<FileUploadSettings>,
+    settings?: FileUploadSettings,
   ): Observable<ConnectorFilesDetailDTO> {
     if (!file) {
       const err = new Error(this.translate.instant('ERROR.NO_FILE_PROVIDED'));
@@ -102,7 +102,7 @@ export class ConnectorUploadService {
   private toUploadSettings(
     file: File,
     supportFile: boolean,
-    settings?: Partial<FileUploadSettings>,
+    settings?: FileUploadSettings,
   ): ConnectorFileUploadSettingsDTO {
     const name = file.name.toLocaleLowerCase();
     const archive = name.endsWith('.zip');

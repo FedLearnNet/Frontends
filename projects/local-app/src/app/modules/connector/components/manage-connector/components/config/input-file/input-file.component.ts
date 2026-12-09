@@ -17,8 +17,7 @@ import {
   connectorFilesDetailToFileInfo,
   fileFitsConnector,
   fileTypeLabel,
-  isFileUploadSettings,
-  toFileUploadFileType,
+  isFileUploadSettings
 } from "../../../../../helper/connector-config-helper";
 import {ConnectorDTO} from "../../../../../dto/connector";
 import {InputFileSelectDialogComponent} from "./components/input-file-select-dialog/input-file-select-dialog.component";
@@ -174,7 +173,8 @@ export class ConnectorStepDataSourceInputFileConfigComponent implements OnInit, 
   private uploadDialogSettings(): FileUploadDialogSettings {
     const stored = this.selectedFile()?.uploadSettings;
     const archive = stored?.fileType === 'MULTIPLE_CSV_ZIP';
-    const storedType = toFileUploadFileType(stored?.fileType);
+    const storedType: FileUploadSettings['fileType'] | undefined =
+      stored?.fileType === 'MULTIPLE_CSV_ZIP' ? 'CSV' : stored?.fileType;
     return {
       fileType: storedType ?? this.settings.fileType,
       delimiter: stored?.delimiter ?? this.settings.delimiter,
@@ -289,12 +289,11 @@ export class ConnectorStepDataSourceInputFileConfigComponent implements OnInit, 
       }
 
       const uploadSettings = selectedFile.uploadSettings;
-      const mappedType = toFileUploadFileType(uploadSettings?.fileType);
       const nextSettings: FileUploadSettings = {
         ...this.settings,
         ...(uploadSettings ? {
-          ...(mappedType ? {fileType: mappedType} : {}),
-          delimiter: uploadSettings.delimiter ?? this.settings.delimiter,
+          fileType: uploadSettings.fileType === 'MULTIPLE_CSV_ZIP' ? 'CSV' : uploadSettings.fileType,
+          delimiter: uploadSettings.delimiter,
           customDelimiter: uploadSettings.customDelimiter,
           hasHeader: uploadSettings.hasHeader,
           firstSheetOnly: uploadSettings.firstSheetOnly,

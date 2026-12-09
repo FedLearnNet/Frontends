@@ -77,10 +77,10 @@ import {MatOption, MatSelect} from "@angular/material/select";
 export class ConnectorStepSpecifySelectorsComponent implements ConnectorStepConfig<ConnectorDTO>, OnInit {
   private uploadService = inject(ConnectorUploadService);
   private snackBar = inject(MatSnackBar);
+  private cdr = inject(ChangeDetectorRef);
   dialog = inject(MatDialog);
   private translate = inject(TranslateService);
   private connectorPreviewService = inject(ConnectorPreviewService);
-  private cdr = inject(ChangeDetectorRef);
 
   readonly cohortId = input<number | undefined>(undefined);
   // eslint-disable-next-line @angular-eslint/no-input-rename -- public name belongs to the linkedSignal below
@@ -178,7 +178,7 @@ export class ConnectorStepSpecifySelectorsComponent implements ConnectorStepConf
       this.uploadService.getFileDetail(cohortId, inputConfig.fileId).pipe(
         catchError((error) => {
           console.error(this.translate.instant('ERROR.ERROR_WITH_LOADING_THE_COLUMNS'), error);
-              this.snackBar.open(
+          this.snackBar.open(
             this.translate.instant('ERROR.ERROR_WITH_LOADING_THE_COLUMNS'),
             this.translate.instant('BUTTON.CLOSE'), {
               duration: 5000,

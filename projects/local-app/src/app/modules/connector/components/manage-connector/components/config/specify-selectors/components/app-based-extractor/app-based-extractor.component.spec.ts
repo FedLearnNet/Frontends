@@ -24,7 +24,7 @@ describe('AppBasedExtractorComponent', () => {
   it('formats PATH file ids without throwing', () => {
     expect(component.formatInputDataValue(42)).toBe('File #42');
     expect(component.formatInputDataValue('99')).toBe('File #99');
-    expect(component.formatInputDataValue('/data/ffq_archive.xlsx')).toBe('ffq_archive.xlsx');
+    expect(component.formatInputDataValue('/data/input.xlsx')).toBe('input.xlsx');
     expect(component.formatInputDataValue(undefined)).toBe('—');
   });
 });

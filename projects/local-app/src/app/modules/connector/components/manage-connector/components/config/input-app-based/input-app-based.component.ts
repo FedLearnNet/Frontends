@@ -50,7 +50,6 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
   private readonly translate: TranslateService = inject(TranslateService);
   private readonly fileService = inject(FileService);
 
-  readonly cohortId = input<number>();
   // eslint-disable-next-line @angular-eslint/no-input-rename -- public name belongs to the linkedSignal below
   configInput = input.required<ConnectorDTO>({alias: 'config'});
   config = linkedSignal(this.configInput);
@@ -147,23 +146,42 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
   });
 
   changeInput(data: { [key: string]: any }): void {
-    let allValid = true;
     const input: ToolInputConfigDTO[] = this.appDetail()?.appConfig.input ?? [];
+    const nextInputs: { [key: string]: any } = {...data};
+    const filesToUpload: Array<{ name: string; value: File | FileList | File[] }> = [];
     input.forEach((entry) => {
       const name = entry.variableName ?? entry.name;
-      if ((data[name] == null || data[name] === '') && typeof this.inputs[name] === 'number') {
-        data[name] = this.inputs[name];
+      if ((nextInputs[name] == null || nextInputs[name] === '') && typeof this.inputs[name] === 'number') {
+        nextInputs[name] = this.inputs[name];
       }
-      if (entry.required && (data[name] == null || data[name] === ''
-        || (typeof data[name] !== 'number' && data[name]?.length === 0))) {
-        allValid = false;
-      }
-      if (this.isFileValue(data[name])) {
-        this.onFileSelected(name, data[name]);
+      if (this.isFileValue(nextInputs[name])) {
+        filesToUpload.push({name, value: nextInputs[name]});
       }
     });
-    this.inputValid = allValid;
-    this.inputs = data;
+    this.inputs = nextInputs;
+    this.inputValid = this.areRequiredInputsPresent();
+    filesToUpload.forEach(({name, value}) => this.onFileSelected(name, value));
+  }
+
+  private areRequiredInputsPresent(): boolean {
+    const input: ToolInputConfigDTO[] = this.appDetail()?.appConfig.input ?? [];
+    return input.every((entry) => {
+      if (!entry.required) {
+        return true;
+      }
+      const name = entry.variableName ?? entry.name;
+      const val = this.inputs[name];
+      if (val == null || val === '') {
+        return false;
+      }
+      if (typeof val === 'number') {
+        return true;
+      }
+      if (this.isFileValue(val)) {
+        return true;
+      }
+      return val.length !== 0;
+    });
   }
 
   private isFileValue(v: any): v is File | FileList | File[] {
@@ -191,7 +209,7 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
         console.error(this.translate.instant('ERROR.ERROR_IMPORTING_FILE'), error);
         if (this.isFileValue(this.inputs[key])) {
           delete this.inputs[key];
-          this.inputValid = false;
+          this.inputValid = this.areRequiredInputsPresent();
         }
         return EMPTY;
       }),
@@ -200,7 +218,7 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
       })
     ).subscribe((uploaded: FileDTO): void => {
       this.inputs[key] = uploaded.id;
-      this.inputValid = true;
+      this.inputValid = this.areRequiredInputsPresent();
     });
   }
 
