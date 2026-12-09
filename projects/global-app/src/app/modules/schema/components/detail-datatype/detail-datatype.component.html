@@ -1,5 +1,6 @@
 <form [formRoot]="dataTypeForm" novalidate>
   @let formValue = dataTypeForm().value();
+  @let isDisabled = dataTypeForm().disabled();
 
   <lib-header
     [title]="pageTitle()"
@@ -102,14 +103,14 @@
           </div>
 
           <div class="policy-grid">
-            <label class="policy-option" [class.policy-option--disabled]="isDisabled()">
+            <label class="policy-option" [class.policy-option--disabled]="isDisabled">
               <mat-slide-toggle [formField]="dataTypeForm.allowNullValues">
                 Allow null values
               </mat-slide-toggle>
               <span>Accept empty or missing values.</span>
             </label>
 
-            <label class="policy-option" [class.policy-option--disabled]="isDisabled()">
+            <label class="policy-option" [class.policy-option--disabled]="isDisabled">
               <mat-slide-toggle [formField]="dataTypeForm.isRequired">
                 Required in standard
               </mat-slide-toggle>
@@ -134,26 +135,24 @@
           @if (formValue.type !== DataTypes.CATEGORICAL) {
             @if (formValue.validations.length) {
               <div class="validator-list">
-                @for (validation of formValue.validations; track validation) {
+                @for (validation of dataTypeForm.validations; track validation) {
                   <div class="validator-group">
                     <mat-form-field appearance="outline">
                       <mat-label>{{ 'GRID.TYPE' | translate }}</mat-label>
-                      <mat-select [ngModel]="validation.name" (ngModelChange)="validation.name = $event" [disabled]="isDisabled()">
+                      <mat-select [formField]="validation.name">
                         @for (validator of availableValidators(); track validator) {
                           <mat-option [value]="validator">{{ validator }}</mat-option>
                         }
                       </mat-select>
                     </mat-form-field>
 
-                    @if (validation.name) {
+                    @if (validation.name().value()) {
                       <mat-form-field appearance="outline">
                         <mat-label>{{ 'GRID.CHECK_VALUE' | translate }}</mat-label>
                         <input
                           matInput
                           [placeholder]="('GRID.CHECK_VALUE' | translate)"
-                          [ngModel]="validation.validator"
-                          (ngModelChange)="validation.validator = $event"
-                          [disabled]="isDisabled()">
+                          [formField]="validation.validator">
                       </mat-form-field>
                     }
 
@@ -162,9 +161,7 @@
                       <input
                         matInput
                         [placeholder]="('GRID.ERROR_MESSAGE' | translate)"
-                        [ngModel]="validation.message"
-                        (ngModelChange)="validation.message = $event"
-                        [disabled]="isDisabled()">
+                        [formField]="validation.message">
                     </mat-form-field>
                   </div>
                 }
@@ -179,11 +176,11 @@
                 @for (option of dataTypeForm().value().options; track option) {
                   <mat-chip-row
                     (removed)="removeOption(option)"
-                    [editable]="!isDisabled()"
+                    [editable]="!isDisabled"
                     (edited)="editOption(option, $event)"
                     [aria-description]="'press enter to edit ' + option">
                     {{ option }}
-                    @if (!isDisabled()) {
+                    @if (!isDisabled) {
                       <button matChipRemove [attr.aria-label]="'remove ' + option">
                         <mat-icon>cancel</mat-icon>
                       </button>
@@ -195,7 +192,7 @@
                   [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
                   [matChipInputAddOnBlur]="true"
                   (matChipInputTokenEnd)="addOption($event)"
-                  [disabled]="isDisabled()" />
+                  [disabled]="isDisabled" />
               </mat-chip-grid>
             </mat-form-field>
           }

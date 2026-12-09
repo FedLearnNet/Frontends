@@ -23,6 +23,7 @@ import {MatSlideToggleModule} from "@angular/material/slide-toggle";
 import {form, FormField, FormRoot} from "@angular/forms/signals";
 import {datatypeFormInitValue, datatypeFormSchema} from "@global-app/schema/model/datatype-form";
 import {httpResource} from "@angular/common/http";
+import {firstValueFrom} from "rxjs";
 
 @Component({
   selector: 'app-detail-datatype',
@@ -89,9 +90,8 @@ export class DetailDatatypeComponent {
     datatypeFormSchema,
     {
       submission: {
-        action: async () => {},
+        action: async () => await this.handleSubmit(),
         onInvalid: async (form) => {
-          console.log('submit');
           form().markAsTouched();
         }
       }
@@ -108,54 +108,52 @@ export class DetailDatatypeComponent {
     }
   });
 
-  // readonly loading = signal<boolean>(false);
-  // readonly saving = signal<boolean>(false);
-  // readonly error = signal<string | null>(null);
+  protected readonly pageDescription = computed(() => {
+
+    if (this.dataTypeForm().disabled()) {
+      return `Used by ${this.dataTypeFormValue().schemaIds?.length ?? 0} schemas. Editing is locked to protect existing data contracts.`;
+    }
+
+    return 'Define how a shared data standard accepts values, nulls and validation rules.';
+
+  });
 
   toCheckValue: string = '';
 
-  addValidator() {
+  protected addValidator() {
     this.dataTypeForm.validations().value.update((old) => [
       ...old,
       {name: '', validator: '', message: ''}
     ]);
   }
 
+  protected addOption(event: MatChipInputEvent): void {
+    const value = event.value.trim();
 
-  addOption(event: MatChipInputEvent): void {
-    // const value = (event.value || '').trim();
-    //
-    // if (value) {
-    //   this.removeOption(value);
-    //   this.data().options.push(value);
-    // }
-    //
-    // event.chipInput!.clear();
+    if (!this.dataTypeForm.options().value().includes(value)) {
+      this.removeOption(value);
+      this.dataTypeForm.options().value.update((old) => [...old, value])
+    }
+
+    event.chipInput!.clear();
   }
 
-  removeOption(option: string): void {
-    // this.data.update(data => ({
-    //   ...data,
-    //   options: data.options.filter(currentOption => currentOption !== option),
-    // }));
+  protected removeOption(option: string) {
+    this.dataTypeForm.options().value.update((old) => [
+      ...old.filter(currentOption => currentOption !== option)
+    ])
   }
 
-  editOption(option: string, event: MatChipEditedEvent) {
-    // const value = event.value.trim();
-    // if (!value) {
-    //   this.removeOption(option);
-    //   return;
-    // }
-    // const data = this.data();
-    // const index = data.options.indexOf(option);
-    // data.options[index] = value;
+  protected editOption(option: string, event: MatChipEditedEvent) {
+    const value = event.value.trim();
+    if (!value) {
+      return;
+    }
+    this.dataTypeForm.options().value.update((old) => [
+      ...old.map((opt) => option === opt ? value : opt)
+    ]);
   }
 
-  isDisabled() {
-    // const data = this.data();
-    // return !!(data.id && (data.schemaIds?.length ?? 0) > 0);
-    return false;
-  }
 
   checkValidation() {
     // this.dataTypeService.checkValidation(this.data(), this.toCheckValue).subscribe(() => {
@@ -169,21 +167,29 @@ export class DetailDatatypeComponent {
   }
 
   private async handleSubmit() {
-    // const data = {
-    //   ...this.data(),
-    //   validations: this.data().validations.filter(validation =>
-    //     validation.name !== '' && validation.name !== DataTypeValidationType.REQUIRED
-    //   ),
-    // };
-    // this.data.set(data);
-    // this.saving.set(true);
-    // const request = data.id
-    //   ? this.dataTypeService.update(data)
-    //   : this.dataTypeService.persist(data);
-    //
+
+    const dataType = this.dataTypeForm().value();
+
+
+    const request = dataType.id
+      ? this.dataTypeService.update(dataType)
+      : this.dataTypeService.persist(dataType);
+
+    try {
+      const response = await firstValueFrom(request);
+
+      if (response.id) {
+        await this.router.navigate(['/data-modelling', 'data-types', response.id]);
+      } else {
+        await this.router.navigate(['/data-modelling', 'data-types']);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+
+
     // request.subscribe({
     //   next: (saved) => {
-    //     this.saving.set(false);
     //     const savedId = saved.id ?? data.id;
     //     if (savedId) {
     //       this.router.navigate(['/data-modelling/data-types', savedId]);
@@ -196,14 +202,6 @@ export class DetailDatatypeComponent {
     //     this.error.set(err?.message ?? 'Error saving datatype.');
     //   },
     // });
-  }
-
-  protected pageDescription(): string {
-    if (this.isDisabled()) {
-      return `Used by ${this.dataTypeFormValue().schemaIds?.length ?? 0} schemas. Editing is locked to protect existing data contracts.`;
-    } else {
-      return 'Define how a shared data standard accepts values, nulls and validation rules.';
-    }
   }
 
 }

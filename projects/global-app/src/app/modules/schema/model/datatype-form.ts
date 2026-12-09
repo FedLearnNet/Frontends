@@ -1,5 +1,5 @@
 import {DataTypeNodeDTO, DataTypes, DataTypeValidationDTO} from "@global-app/schema/dto/datatype";
-import {applyEach, required, schema} from "@angular/forms/signals";
+import {applyEach, disabled, required, schema} from "@angular/forms/signals";
 
 export type DatatypeForm = Required<DataTypeNodeDTO>;
 
@@ -26,4 +26,5 @@ export const datatypeFormSchema = schema<DatatypeForm>((path) => {
   required(path.name);
   required(path.type);
   applyEach(path.validations, datatypeValidationSchema);
+  disabled(path, { when: ({ valueOf }) => !!valueOf(path.schemaIds).length })
 })
