@@ -52,6 +52,7 @@ import {ConnectorPreviewMapperComponent} from '../preview-mapper/preview-mapper.
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {MAPPING_PREVIEW_FRAGMENT} from '../../../../../constansts/mapping.constants';
 import {
+  PreviewValidationCache,
   PreviewValidationRequestDTO,
   PreviewValidationResponseDTO,
   PreviewValidationResponseElementDTO,
@@ -92,6 +93,9 @@ export class ConnectorEditMapperComponent implements OnInit, OnDestroy {
   columns = input<string[]>([]);
   inputData = input<any[]>([]);
   validationConfig = input<ConnectorDTO | undefined>(undefined);
+  previewRows = input<number | undefined>(undefined);
+  validationCache = input<PreviewValidationCache | undefined>(undefined);
+  validationCacheChange = output<PreviewValidationCache>();
   transformers = input<FunctionsDetailDTO[]>([]);
   config = model<ConnectorMappingConfig[] | undefined>([]);
 
@@ -396,12 +400,21 @@ export class ConnectorEditMapperComponent implements OnInit, OnDestroy {
 
   validateColumns(): void {
     const request = this.buildPreviewValidationRequest();
-    const signature = request ? JSON.stringify(request) : '';
+    const signature = request ? this.validationKey(request) : '';
     if (!request || signature === this.lastValidationSignature) {
       this.validationLoading.set(false);
       return;
     }
     this.lastValidationSignature = signature;
+
+    const cached = this.validationCache();
+    if (cached?.key === signature) {
+      this.validationSubscription?.unsubscribe();
+      this.previewValidationResults.set(cached.results);
+      this.previewValidationStreaming.set(false);
+      this.validationLoading.set(false);
+      return;
+    }
 
     this.validationSubscription?.unsubscribe();
     this.previewValidationResults.set([]);
@@ -420,8 +433,17 @@ export class ConnectorEditMapperComponent implements OnInit, OnDestroy {
       complete: () => {
         this.previewValidationStreaming.set(false);
         this.validationLoading.set(false);
+        const results = this.previewValidationResults();
+        if (!results.some(isPendingResult)) {
+          this.validationCacheChange.emit({key: signature, results});
+        }
       },
     });
+  }
+
+  private validationKey(request: PreviewValidationRequestDTO): string {
+    const config = this.validationConfig();
+    return JSON.stringify([request, config?.fileInfo ?? config?.uploadInfo ?? null]);
   }
 
   private buildPreviewValidationRequest(): PreviewValidationRequestDTO | undefined {
@@ -440,6 +462,8 @@ export class ConnectorEditMapperComponent implements OnInit, OnDestroy {
         schemaId: field.schemaId,
         mapping: field.value,
       })),
+      connectorId: validationConfig.id,
+      previewRows: this.previewRows(),
       cohortId: cohort.id,
       inputConfig: connector.inputConfig,
       uploadInfo: connector.uploadInfo,

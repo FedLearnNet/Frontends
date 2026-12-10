@@ -57,6 +57,7 @@ export class AppBasedTransformerComponent implements OnDestroy {
   readonly running = signal(false);
   readonly last = signal<AppTransformerPreviewStreamDTO | null>(null);
   readonly error = signal<string | null>(null);
+  readonly shownError = computed(() => this.error() ?? this.stage()?.failure ?? null);
 
   readonly appImage = computed(() => this.transformer()?.appImage ?? '');
 

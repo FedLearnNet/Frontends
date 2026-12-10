@@ -43,6 +43,7 @@ import {
   AppBasedTransformerComponent
 } from './components/function/app-based-transformer/app-based-transformer.component';
 import {DEFAULT_PREVIEW_ROWS, PreviewStageDTO} from "../../dto/preview";
+import {PreviewValidationCache} from "../../dto/connector-validation";
 import {MatIcon} from "@angular/material/icon";
 import {MatIconButton} from "@angular/material/button";
 import {MatTooltip} from "@angular/material/tooltip";
@@ -198,6 +199,7 @@ export class ManageConnectorComponent implements OnInit {
   readonly transformedColumns = signal(new Map<string, string[]>());
   /** Where each previewed step came from, so the wizard can show which ones were cached. */
   readonly previewStages = signal(new Map<string, PreviewStageDTO>());
+  readonly validationCache = signal<PreviewValidationCache | undefined>(undefined);
   readonly disableAddTransformer = signal(true);
 
   toolbarManagement: {

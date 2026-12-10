@@ -33,6 +33,7 @@ export interface PreviewStageDTO {
   appBased?: boolean;
   requiresRun?: boolean;
   blockedByStep?: number;
+  failure?: string;
 }
 
 export interface PreviewResponseDTO {

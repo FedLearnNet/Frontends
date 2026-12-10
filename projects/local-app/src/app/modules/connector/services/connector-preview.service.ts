@@ -80,7 +80,7 @@ export class ConnectorPreviewService {
             stages.set(index, stage);
           }
         });
-        return {rows: transformedData, columns, stages} as PreviewResult;
+        return {rows: transformedData, columns, stages};
       }),
     );
   }

@@ -26,8 +26,15 @@ export interface PreviewValidationRequestElementDTO {
   mapping?: string;
 }
 
+export interface PreviewValidationCache {
+  key: string;
+  results: PreviewValidationResponseDTO[];
+}
+
 export interface PreviewValidationRequestDTO {
   elements?: PreviewValidationRequestElementDTO[];
+  connectorId?: number;
+  previewRows?: number;
   cohortId?: number;
   inputConfig?: ConnectorInputConfigDTO;
   uploadInfo?: Record<string, UploadInfoDTO>;
