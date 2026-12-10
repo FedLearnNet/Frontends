@@ -141,12 +141,23 @@
 
 .validator-group {
   display: grid;
-  grid-template-columns: minmax(180px, .7fr) minmax(180px, .7fr) minmax(240px, 1fr);
+  grid-template-columns: minmax(180px, .7fr) minmax(180px, .7fr) minmax(240px, 1fr) auto;
   gap: 12px;
   align-items: start;
 
   @media (max-width: 900px) {
     grid-template-columns: 1fr;
+  }
+}
+
+.validator-group__remove {
+  grid-column: -2;
+  margin-top: 8px;
+
+  @media (max-width: 900px) {
+    grid-column: auto;
+    justify-self: end;
+    margin-top: 0;
   }
 }
 
@@ -157,4 +168,12 @@
   color: #64748b;
   padding: 18px;
   text-align: center;
+}
+
+.check-result--valid {
+  color: #15803d;
+}
+
+.check-result--invalid {
+  color: #b91c1c;
 }

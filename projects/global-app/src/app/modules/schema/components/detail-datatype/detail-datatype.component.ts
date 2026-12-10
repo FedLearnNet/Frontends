@@ -1,4 +1,4 @@
-import {Component, inject, signal, ChangeDetectionStrategy, input, effect, computed, linkedSignal} from '@angular/core';
+import {Component, inject, signal, ChangeDetectionStrategy, input, effect, computed, linkedSignal, debounced} from '@angular/core';
 import {MatButtonModule} from "@angular/material/button";
 import {FormsModule} from "@angular/forms";
 import {MatInputModule} from "@angular/material/input";
@@ -22,7 +22,6 @@ import {MatCardModule} from "@angular/material/card";
 import {MatSlideToggleModule} from "@angular/material/slide-toggle";
 import {form, FormField, FormRoot} from "@angular/forms/signals";
 import {datatypeFormInitValue, datatypeFormSchema} from "@global-app/schema/model/datatype-form";
-import {httpResource} from "@angular/common/http";
 import {firstValueFrom} from "rxjs";
 
 @Component({
@@ -118,13 +117,25 @@ export class DetailDatatypeComponent {
 
   });
 
-  toCheckValue: string = '';
+  protected readonly toCheckValue = signal('');
+  private readonly debouncedToCheckValue = debounced(() => this.toCheckValue().trim(), 400);
+  protected readonly checkValidationResource = this.dataTypeService.checkValidationResource(
+    this.dataTypeId,
+    this.debouncedToCheckValue.value
+  );
+  protected readonly checkResult = computed(() =>
+    this.checkValidationResource.hasValue() ? this.checkValidationResource.value() : undefined
+  );
 
   protected addValidator() {
     this.dataTypeForm.validations().value.update((old) => [
       ...old,
       {name: '', validator: '', message: ''}
     ]);
+  }
+
+  protected removeValidator(index: number) {
+    this.dataTypeForm.validations().value.update((old) => old.filter((_, i) => i !== index));
   }
 
   protected addOption(event: MatChipInputEvent): void {
@@ -154,12 +165,6 @@ export class DetailDatatypeComponent {
     ]);
   }
 
-
-  checkValidation() {
-    // this.dataTypeService.checkValidation(this.data(), this.toCheckValue).subscribe(() => {
-    //   this.toCheckValue = '';
-    // });
-  }
 
   onTypeChange(): void {
     // this.data().validations = [];

@@ -135,7 +135,7 @@
           @if (formValue.type !== DataTypes.CATEGORICAL) {
             @if (formValue.validations.length) {
               <div class="validator-list">
-                @for (validation of dataTypeForm.validations; track validation) {
+                @for (validation of dataTypeForm.validations; track validation; let i = $index) {
                   <div class="validator-group">
                     <mat-form-field appearance="outline">
                       <mat-label>{{ 'GRID.TYPE' | translate }}</mat-label>
@@ -163,6 +163,16 @@
                         [placeholder]="('GRID.ERROR_MESSAGE' | translate)"
                         [formField]="validation.message">
                     </mat-form-field>
+
+                    @if (!isDisabled) {
+                      <lib-btn
+                        class="validator-group__remove"
+                        type="DELETE"
+                        variant="GHOST"
+                        [iconOnly]="true"
+                        [ariaLabel]="'BUTTON.DELETE' | translate"
+                        (clicked)="removeValidator(i)"></lib-btn>
+                    }
                   </div>
                 }
               </div>
@@ -209,11 +219,27 @@
 
             <mat-form-field class="full-width" appearance="outline">
               <mat-label>{{ 'GRID.VALUE' | translate }}</mat-label>
-              <input matInput [placeholder]="('GRID.VALUE' | translate)" type="text">
-              @if (toCheckValue) {
-                <button matSuffix mat-icon-button aria-label="Check validation" (click)="checkValidation()">
-                  <mat-icon>search_check</mat-icon>
-                </button>
+              <input
+                matInput
+                type="text"
+                [placeholder]="('GRID.VALUE' | translate)"
+                [value]="toCheckValue()"
+                (input)="toCheckValue.set($any($event.target).value)"
+                (keydown.enter)="$event.preventDefault()">
+              @if (checkValidationResource.isLoading()) {
+                <mat-icon matSuffix>hourglass_empty</mat-icon>
+              } @else if (checkResult()?.valid) {
+                <mat-icon
+                  matSuffix
+                  class="check-result--valid"
+                  [matTooltip]="'VALIDATION.VALIDATION_SUCCESSFUL' | translate">check_circle</mat-icon>
+              } @else if (checkResult()) {
+                <mat-icon matSuffix class="check-result--invalid">error</mat-icon>
+              }
+              @if (!checkValidationResource.isLoading() && checkResult() && !checkResult()!.valid) {
+                <mat-hint class="check-result--invalid">
+                  {{ checkResult()!.message ?? ('VALIDATION.VALIDATION_FAILED' | translate) }}
+                </mat-hint>
               }
             </mat-form-field>
           </mat-card>
