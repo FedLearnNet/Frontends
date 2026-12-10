@@ -29,7 +29,7 @@
         }
       </div>
 
-      @if (error(); as err) {
+      @if (shownError(); as err) {
         <lib-error-card [errorObject]="err"/>
       } @else if (running()) {
         <div class="app-transformer__meta">
@@ -70,7 +70,7 @@
         (clicked)="start()"/>
     </div>
 
-    @if (error(); as err) {
+    @if (shownError(); as err) {
       <lib-error-card [errorObject]="err"/>
     }
   </div>
