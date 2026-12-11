@@ -5,7 +5,6 @@ import {environment} from '@local-app/env/environment';
 import {HttpParams} from "@angular/common/http";
 import {ConnectorRunDTO} from "../dto/run";
 import {ConnectorRunLogRowDTO, ConnectorRunPatientLogDTO, RunErrorLogListResponseDTO} from "../dto/log";
-import {RunLogsType} from "../enum/run-logs";
 import {PatientErrorGroupDTO} from "../dto/patient-error";
 import {LogPage} from "../../logs/dto/page";
 import {ApiErrorSnackbarService} from "@shared-lib/services/api-error-snackbar.service";
@@ -74,12 +73,10 @@ export class ConnectorRunService {
   }
 
 
-  getRunErrorLogs(runId: number, logsType: RunLogsType = RunLogsType.RUN_ERROR): Observable<ConnectorRunPatientLogDTO[]> {
-    const isHarmonizer = logsType === RunLogsType.HARMONIZER;
-
+  getRunErrorLogs(runId: number): Observable<ConnectorRunPatientLogDTO[]> {
     const params = new HttpParams({
       fromObject: {
-        patient: isHarmonizer ? 'yes' : 'no',
+        patient: 'no',
       }
     });
 

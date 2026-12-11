@@ -138,10 +138,8 @@
             } @else if (cohortResource().error(); as error) {
               <lib-error-card [errorObject]="error"/>
             } @else {
-              <app-run-error-log
-                [showPatientId]="true"
-                [runId]="run.id"
-                [type]="RunLogsType.HARMONIZER"
+              <app-patient-error-groups
+                [runId]="run.id!"
                 [schemaRoot]="cohortResource().value()?.schemaRoot"
               />
             }

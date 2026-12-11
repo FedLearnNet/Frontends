@@ -1,0 +1,89 @@
+<lib-closeable-dialog-title [title]="'PATIENT_ERRORS.DIALOG_TITLE' | translate" [allowMaximize]="false"/>
+
+<mat-dialog-content>
+  <div class="group-header">
+    <lib-kv [label]="'PATIENT_ERRORS.SCHEMA_NODE' | translate">
+      @if (data.node; as node) {
+        <button type="button" class="node-link" (click)="openNode(node)">{{ node.name }}</button>
+      } @else if (data.group.schemaNodeId) {
+        #{{ data.group.schemaNodeId }}
+      }
+    </lib-kv>
+    <lib-kv [label]="'PATIENT_ERRORS.GIVEN_VALUE' | translate">
+      @if (data.group.givenValue === '') {
+        <span class="muted">{{ 'PATIENT_ERRORS.EMPTY_VALUE' | translate }}</span>
+      } @else if (data.group.givenValue) {
+        {{ data.group.givenValue }}
+      }
+    </lib-kv>
+    <lib-kv [label]="'PATIENT_ERRORS.EXPECTED_VALUE' | translate">
+      @if (expected(); as expected) {
+        {{ expected.key | translate: expected.params }}
+      }
+    </lib-kv>
+    <lib-kv [label]="'GRID.MESSAGE' | translate" [value]="data.group.message"/>
+  </div>
+
+  <mat-form-field class="patient-search-field">
+    <mat-label>{{ 'PATIENT_ERRORS.SEARCH_PATIENT' | translate }}</mat-label>
+    <input matInput class="patient-search" [value]="patientSearch()" (input)="onSearch($event)">
+  </mat-form-field>
+
+  @if (errorsResource.error(); as error) {
+    <lib-error-card [errorObject]="error"/>
+  } @else {
+    @if (errorsResource.isLoading()) {
+      <lib-skeleton-loader
+        variant="table"
+        density="compact"
+        [showHeader]="false"
+        [tableCols]="displayedColumns.length"
+        [tableRows]="5"/>
+    }
+    <div [hidden]="errorsResource.isLoading()">
+      <mat-paginator [length]="errorsResource.value()?.totalCount ?? 0"
+                     [pageIndex]="pageIndex()"
+                     [pageSize]="pageSize()"
+                     [pageSizeOptions]="pageSizeOptions"
+                     (page)="onPageChange($event)"
+                     aria-label="Select page of affected patients"/>
+
+      <table mat-table [dataSource]="errorsResource.value()?.results ?? []">
+        <ng-container matColumnDef="patientId">
+          <th mat-header-cell *matHeaderCellDef>{{ 'GRID.PATIENT_ID' | translate }}</th>
+          <td mat-cell *matCellDef="let element">{{ element.patientId }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="sourceColumn">
+          <th mat-header-cell *matHeaderCellDef>{{ 'PATIENT_ERRORS.SOURCE_COLUMNS' | translate }}</th>
+          <td mat-cell *matCellDef="let element">{{ element.sourceColumn }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="givenValue">
+          <th mat-header-cell *matHeaderCellDef>{{ 'PATIENT_ERRORS.GIVEN_VALUE' | translate }}</th>
+          <td mat-cell *matCellDef="let element">
+            @if (element.givenValue === '') {
+              <span class="muted">{{ 'PATIENT_ERRORS.EMPTY_VALUE' | translate }}</span>
+            } @else if (element.givenValue) {
+              {{ element.givenValue }}
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="createdAt">
+          <th mat-header-cell *matHeaderCellDef>{{ 'GRID.CREATED_AT' | translate }}</th>
+          <td mat-cell *matCellDef="let element">
+            <lib-time-badge [date]="element.createdAt" [color]="'GRAY'"/>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="no-data-row" *matNoDataRow>
+          <td [attr.colspan]="displayedColumns.length">{{ 'GRID.NO_DATA_FOUND' | translate }}</td>
+        </tr>
+      </table>
+    </div>
+  }
+</mat-dialog-content>

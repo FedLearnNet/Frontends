@@ -15,7 +15,7 @@ import {PageWrapperComponent} from "@shared-lib/components/page-wrapper/page-wra
 import {BtnComponent} from "@shared-lib/components/btn/btn.component";
 import {MatDialog} from "@angular/material/dialog";
 import {
-  SchemaNodeDetailDialogComponent
+  openSchemaNodeDetailDialog
 } from "@local-app/cohort/components/schema-node-detail-dialog/schema-node-detail-dialog.component";
 
 export interface DynamicColumnNode {
@@ -105,14 +105,7 @@ export class SchemaDetailComponent {
   };
 
   openSchemaNodeDetail(node: SchemaNodeNestedDto | SchemaRootNodeDto): void {
-    this.dialog.open(SchemaNodeDetailDialogComponent, {
-      data: node,
-      height: '80vh',
-      width: '90vw',
-      maxWidth: '100vw',
-      maxHeight: '100vh',
-      autoFocus: false,
-    });
+    openSchemaNodeDetailDialog(this.dialog, node);
   }
 
   private buildTree(formConfig?: SchemaNodeNestedDto[]): DynamicColumnNode[] {

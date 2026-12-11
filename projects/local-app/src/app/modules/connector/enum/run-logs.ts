@@ -1,7 +1,6 @@
 export enum RunLogsType {
   ERROR,
-  RUN_ERROR,
-  HARMONIZER
+  RUN_ERROR
 }
 
 export function mapNumericTypeToRunLogsType(type: number | RunLogsType): RunLogsType {
@@ -11,8 +10,6 @@ export function mapNumericTypeToRunLogsType(type: number | RunLogsType): RunLogs
         return RunLogsType.ERROR;
       case 1:
         return RunLogsType.RUN_ERROR;
-      case 2:
-        return RunLogsType.HARMONIZER;
       default:
         return RunLogsType.ERROR;
     }
