@@ -7,8 +7,8 @@ export const LEVEL_VARIANTS = [
 ] as const;
 
 export const TYPE_VARIANTS = [
-    'LOADING',
-    'TRANSFORMING',
+    'EXTRACTING',
+    'TRANSFORM',
     'MAPPING',
-    'PERSISTENCE',
+    'LOADING',
 ] as const;

@@ -107,7 +107,7 @@ export class RunConnectorLogComponent implements OnInit, AfterViewInit {
     this.displayedColumns = [...this.getBaseColumns(), ...this.displayedColumns];
 
     if (this.type === RunLogsType.ERROR) {
-      this.selectedFilter.set(['INFO']);
+      this.selectedFilter.set(['INFO', 'WARNING']);
       this.selectedFilterKey.set('severity');
     }
 
@@ -189,7 +189,7 @@ export class RunConnectorLogComponent implements OnInit, AfterViewInit {
     this.dataSource.filterPredicate = (data: any): boolean => {
       if (selected.length > 0 && key) {
         const match = selected.some(
-          f => data[key] && data[key].includes(f)
+          f => data[key] === f
         );
         if (!match) return false;
       }
