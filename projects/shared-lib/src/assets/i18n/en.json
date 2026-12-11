@@ -1037,6 +1037,7 @@
       "RUN_IN_DELETION_MODE_DESC": "Every entity supplied in the run will be deleted.",
       "RUN_IN_DRY_MODE": "Make this a Dry Run",
       "RUN_IN_DRY_MODE_DESC": "A Dry Run will run the connector without applying the updates to the cohort. The run then shows how many patients would be created, updated, deleted or fail.",
+      "DRY_RUN_KEEPS_FILE": "A dry run keeps the source file, so you can run the connector on it again without uploading it.",
       "DELETE_EXISTING_PATIETNS": "Delete all patients before import",
       "DELETE_EXISTING_PATIETNS_DESC": "If enabled, all existing patients will be permanently deleted before the import begins. This action cannot be undone and will replace all current patient data with the imported dataset.",
       "MISSING_REQUIRED_FIELDS_TITLE": "Missing required mappings",

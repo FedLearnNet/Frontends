@@ -22,6 +22,9 @@
       <span>{{ 'DIALOG.RUN_CONNECTOR.RUN_IN_DRY_MODE_DESC' | translate }}</span>
     </div>
   </mat-checkbox>
+  @if (dryRun()) {
+    <p class="run-mode-hint">{{ 'DIALOG.RUN_CONNECTOR.DRY_RUN_KEEPS_FILE' | translate }}</p>
+  }
 
   <mat-divider />
   <app-run-new-file
