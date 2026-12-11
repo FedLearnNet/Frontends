@@ -81,8 +81,10 @@ export class ProjectExperimentService {
   private withError<T>(request: Observable<T>, errorKey: string, nameKey: string): Observable<T> {
     return request.pipe(
       catchError((err) => {
-        const errorMessage = JSON.stringify(err.error) || this.translate.instant(errorKey, {name: this.translate.instant(nameKey).toLowerCase()});
-        this.errorSnackbarService.showSnackBar(errorMessage, this.translate.instant('BUTTON.CLOSE'));
+        // showSnackBar takes the HttpErrorResponse and reads the backend's message from it; the translated text is
+        // only the fallback for a response without one
+        const fallback = this.translate.instant(errorKey, {name: this.translate.instant(nameKey).toLowerCase()});
+        this.errorSnackbarService.showSnackBar(err, fallback);
         return throwError(() => err);
       })
     );
