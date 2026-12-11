@@ -56,10 +56,11 @@
             @if (element.lastRun) {
               <lib-time-badge color="GRAY" [date]="element.lastRun.updatedAt"></lib-time-badge>
 
+              @let badge = runStatusBadge(element.lastRun);
               <lib-status-badge
                 [size]="'SMALL'"
-                [text]="element.lastRun.status"
-                [type]="convertStatus(element.lastRun.status)"></lib-status-badge>
+                [text]="badge.labelKey | translate"
+                [type]="badge.type"></lib-status-badge>
             } @else {
               <lib-badge color="GRAY" [text]="'GRID.NOT_EXECUTED_YET' | translate"></lib-badge>
             }

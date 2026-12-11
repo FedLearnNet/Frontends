@@ -126,10 +126,11 @@
                    [routerLink]="['/cohort', run.cohortId,'connector','view',run.connectorId, 'run', run.id]">
                   <div class="run-row__main">
                     <strong>Run #{{ run.id }}</strong>
+                    @let badge = runStatusBadge(run);
                     <lib-status-badge
                       size="SMALL"
-                      [text]="run.status || 'UNKNOWN'"
-                      [type]="convertStatus(run.status)"/>
+                      [text]="badge.labelKey | translate"
+                      [type]="badge.type"/>
                   </div>
                   <div class="run-row__meta">
                     <lib-kv label="New" [value]="run.newEntities || 0"></lib-kv>

@@ -243,10 +243,11 @@
           <th mat-header-cell *matHeaderCellDef>{{ 'GRID.STATUS' | translate }}</th>
           <td mat-cell *matCellDef="let element">
             <div class="status-group">
+              @let badge = runStatusBadge(element);
               <lib-status-badge
                 [size]="'SMALL'"
-                [text]="element.status"
-                [type]="convertStatus(element.status)"></lib-status-badge>
+                [text]="badge.labelKey | translate"
+                [type]="badge.type"></lib-status-badge>
             </div>
           </td>
         </ng-container>
@@ -255,7 +256,7 @@
         <ng-container matColumnDef="date">
           <th mat-header-cell *matHeaderCellDef>{{ 'GRID.RUN_DATE' | translate }}</th>
           <td mat-cell *matCellDef="let element">
-            @if (convertStatus(element.status) === 'FAILED') {
+            @if (element.status === 'ERROR') {
               <lib-time-badge [date]="element.createdAt" [color]="'RED'"></lib-time-badge>
             } @else {
               <lib-time-badge [date]="element.createdAt"></lib-time-badge>

@@ -14,7 +14,8 @@ import {RunConnectorChangeLogComponent} from './components/run-change-log/run-ch
 import {RunConnectorLogComponent} from './components/run-log/run-log.component';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {KvComponent} from "@shared-lib/components/kv/kv.component";
-import {StatusBadeType, StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
+import {StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
+import {runStatusBadge} from "../../helper/run-status-helper";
 import {TimeBadgeComponent} from "@shared-lib/components/time-badge/time-badge.component";
 import {ConnectorRunStep, ImportStatusEnum} from "../../dto/connector.enum";
 import {HeaderComponent} from "@shared-lib/components/header/header.component";
@@ -194,16 +195,7 @@ export class RunConnectorViewComponent implements OnInit, OnDestroy {
       && this.run.status !== ImportStatusEnum.ERROR;
   }
 
-  public convertStatus(status?: ImportStatusEnum): StatusBadeType {
-    if (!status) {
-      return "INIT";
-    }
-    if (status.toUpperCase() === "ERROR") return 'FAILED';
-    if (status.toUpperCase() === "FINISHED") return 'SUCCESS';
-    return "RUNNING";
-
-  }
-
+  protected readonly runStatusBadge = runStatusBadge;
   protected readonly RunLogsType = RunLogsType;
   protected readonly ImportStatusEnum = ImportStatusEnum;
   protected readonly ConnectorRunStep = ConnectorRunStep;

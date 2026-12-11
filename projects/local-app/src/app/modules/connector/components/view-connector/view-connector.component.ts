@@ -38,7 +38,8 @@ import {
   ConnectorJsonEditorDialogComponent,
   EditConnectorJsonEditorData
 } from "../manage-connector/components/connector-json-editor-dialog/connector-json-editor-dialog.component";
-import {StatusBadeType, StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
+import {StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
+import {runStatusBadge} from "../../helper/run-status-helper";
 import {TimeBadgeComponent} from "@shared-lib/components/time-badge/time-badge.component";
 import {HeaderComponent} from "@shared-lib/components/header/header.component";
 import {PageWrapperComponent} from "@shared-lib/components/page-wrapper/page-wrapper.component";
@@ -364,10 +365,5 @@ export class ViewConnectorComponent implements OnInit, OnDestroy {
     return normalized !== 'FINISHED' && normalized !== 'ERROR';
   }
 
-  public convertStatus(status: string): StatusBadeType {
-    if (status.toUpperCase() === "ERROR") return 'FAILED';
-    if (status.toUpperCase() === "FINISHED") return 'SUCCESS';
-    return "RUNNING";
-
-  }
+  protected readonly runStatusBadge = runStatusBadge;
 }

@@ -37,7 +37,8 @@ import {
 import {ConnectorDTO} from "../../dto/connector";
 import {BadgeComponent} from "@shared-lib/components/badge/badge.component";
 import {TimeBadgeComponent} from "@shared-lib/components/time-badge/time-badge.component";
-import {StatusBadeType, StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
+import {StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
+import {runStatusBadge} from "../../helper/run-status-helper";
 import {HeaderComponent} from "@shared-lib/components/header/header.component";
 import {PageWrapperComponent} from "@shared-lib/components/page-wrapper/page-wrapper.component";
 import {BtnComponent} from "@shared-lib/components/btn/btn.component";
@@ -209,9 +210,5 @@ export class ListConnectorComponent implements OnInit {
     });
   }
 
-  public convertStatus(status: string): StatusBadeType {
-    if (status.toUpperCase() === "ERROR") return 'FAILED';
-    if (status.toUpperCase() === "FINISHED") return 'SUCCESS';
-    return "RUNNING";
-  }
+  protected readonly runStatusBadge = runStatusBadge;
 }

@@ -10,6 +10,14 @@
     "MESSAGE": "This file has other tables or columns than this connector was set up with. If you use it, the mapping and the merged headers will be removed and you will have to set them up again.",
     "CONFIRM": "Use file and remove mapping"
   },
+  "CONNECTOR_RUN_STATUS": {
+    "INIT": "Init",
+    "RUNNING": "Running",
+    "FINISHED": "Finished",
+    "FINISHED_WITH_ERRORS": "Finished with errors",
+    "ERROR": "Error",
+    "UNKNOWN": "Unknown"
+  },
   "DRY_RUN": "Dry run",
   "DRY_RUN_RESULTS_HINT": "Dry run: nothing was written to the cohort. The counts above show what a real run would change.",
   "CHECKING_PATIENT_CHANGES": "Checking patient changes (dry run)",
