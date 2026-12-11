@@ -18,6 +18,33 @@
     "ERROR": "Error",
     "UNKNOWN": "Unknown"
   },
+  "PATIENT_ERRORS": {
+    "SCHEMA_NODE": "Schema node",
+    "SOURCE_COLUMNS": "Source column",
+    "GIVEN_VALUE": "Given value",
+    "EXPECTED_VALUE": "Expected",
+    "AFFECTED_PATIENTS": "Affected patients",
+    "EMPTY_VALUE": "(empty)",
+    "DIALOG_TITLE": "Affected patients",
+    "SEARCH_PATIENT": "Search patient ID",
+    "EXPECTED": {
+      "ONE_OF": "One of: {{values}}",
+      "ONE_OF_MORE": "One of: {{values}} +{{more}} more",
+      "REQUIRED": "A value (required)",
+      "INT": "A whole number",
+      "FLOAT": "A number",
+      "BOOLEAN": "true or false",
+      "TYPE": "A value of type {{type}}",
+      "DATE": "A date, e.g. 2024-01-31",
+      "DATE_TIME": "A date and time, e.g. 2024-01-31T08:30:00Z",
+      "MIN": "≥ {{validator}}",
+      "MAX": "≤ {{validator}}",
+      "MINLENGTH": "At least {{validator}} characters",
+      "MAXLENGTH": "At most {{validator}} characters",
+      "PATTERN": "Matches the pattern {{validator}}",
+      "DUPLICATE_ATOMIC": "Only one value per visit"
+    }
+  },
   "DRY_RUN": "Dry run",
   "DRY_RUN_RESULTS_HINT": "Dry run: nothing was written to the cohort. The counts above show what a real run would change.",
   "CHECKING_PATIENT_CHANGES": "Checking patient changes (dry run)",
