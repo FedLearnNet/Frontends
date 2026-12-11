@@ -22,6 +22,7 @@ export interface ConnectorRunDTO extends Partial<BaseAuthDto> {
   processedEntities?: number;
   newDataEntries?: number;
   failedDataEntries?: number;
+  patientErrorCount?: number;
 
   errorMessage?: string;
 
