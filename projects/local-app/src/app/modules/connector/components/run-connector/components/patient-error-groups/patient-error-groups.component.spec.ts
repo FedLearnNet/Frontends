@@ -148,6 +148,15 @@ describe('PatientErrorGroupsComponent', () => {
     expect(dialog.open).toHaveBeenCalledWith(SchemaNodeDetailDialogComponent, jasmine.objectContaining({data: categoricalNode}));
   });
 
+  it('does not open the group dialog when Enter is pressed on the node link', async () => {
+    await render(page([typoGroup]));
+
+    (rows()[0].querySelector('button.node-link') as HTMLButtonElement)
+      .dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+
+    expect(dialog.open).not.toHaveBeenCalled();
+  });
+
   it('opens the group dialog when a row is clicked', async () => {
     await render(page([typoGroup]));
 

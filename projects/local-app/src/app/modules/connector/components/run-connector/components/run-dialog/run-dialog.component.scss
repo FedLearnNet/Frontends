@@ -31,5 +31,5 @@
 .run-mode-hint {
   margin: -10px 0 20px 40px;
   font-size: 12px;
-  color: rgba(0, 0, 0, 0.6);
+  color: var(--text-color-muted, #64748b);
 }
