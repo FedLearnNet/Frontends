@@ -1,6 +1,6 @@
-import {ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, linkedSignal, signal} from '@angular/core';
 import {rxResource, toObservable, toSignal} from '@angular/core/rxjs-interop';
-import {debounceTime} from 'rxjs';
+import {debounceTime, distinctUntilChanged, map} from 'rxjs';
 import {MAT_DIALOG_DATA, MatDialog, MatDialogContent} from '@angular/material/dialog';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
@@ -58,11 +58,11 @@ export class PatientErrorGroupDialogComponent {
   protected readonly displayedColumns = ['patientId', 'sourceColumn', 'givenValue', 'createdAt'];
   protected readonly pageSizeOptions = [10, 25, 50, 100];
 
-  protected readonly expected = computed(() => expectedValueLabel(this.data.group.errorKind, this.data.node?.dataType));
+  protected readonly expected = expectedValueLabel(this.data.group.errorKind, this.data.node?.dataType);
 
   protected readonly patientSearch = signal('');
   private readonly debouncedSearch = toSignal(
-    toObservable(this.patientSearch).pipe(debounceTime(300)),
+    toObservable(this.patientSearch).pipe(debounceTime(300), map(text => text.trim()), distinctUntilChanged()),
     {initialValue: ''}
   );
   // A new search starts on the first page again.
@@ -70,7 +70,7 @@ export class PatientErrorGroupDialogComponent {
   protected readonly pageSize = signal(25);
 
   protected readonly errorsResource = rxResource({
-    params: () => ({page: this.pageIndex(), size: this.pageSize(), patient: this.debouncedSearch().trim() || undefined}),
+    params: () => ({page: this.pageIndex(), size: this.pageSize(), patient: this.debouncedSearch() || undefined}),
     stream: ({params}) => this.runService.getPatientErrorGroupErrors(
       this.data.runId, this.data.group.groupId, params.page, params.size, params.patient),
   });

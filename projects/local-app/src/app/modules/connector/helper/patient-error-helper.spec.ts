@@ -1,4 +1,4 @@
-import {expectedValueLabel, MAX_INLINE_ALLOWED_VALUES} from './patient-error-helper';
+import {expectedValueLabel} from './patient-error-helper';
 import {ValidationErrorKind} from '../dto/patient-error';
 import {DataTypeDto, DataTypeTypeEnum, DataTypeValidationNameEnum} from '@local-app/cohort/dto/data-type';
 
@@ -19,7 +19,6 @@ describe('expectedValueLabel', () => {
   it('cuts the allowed values after 5 and counts the rest', () => {
     const dt = dataType({allowedValues: ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8']});
 
-    expect(MAX_INLINE_ALLOWED_VALUES).toBe(5);
     expect(expectedValueLabel(ValidationErrorKind.NOT_ALLOWED_VALUE, dt))
       .toEqual({key: P + 'ONE_OF_MORE', params: {values: 'v1, v2, v3, v4, v5', more: 3}});
   });

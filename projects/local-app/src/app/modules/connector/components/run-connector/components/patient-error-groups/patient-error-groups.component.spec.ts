@@ -4,7 +4,7 @@ import {provideHttpClient} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {By} from '@angular/platform-browser';
 import {MatDialog} from '@angular/material/dialog';
-import {of} from 'rxjs';
+import {of, throwError} from 'rxjs';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {PatientErrorGroupsComponent} from './patient-error-groups.component';
 import {PatientErrorGroupDialogComponent} from '../patient-error-group-dialog/patient-error-group-dialog.component';
@@ -178,6 +178,64 @@ describe('PatientErrorGroupsComponent', () => {
     await fixture.whenStable();
 
     expect(runService.getPatientErrorGroups).toHaveBeenCalledWith(7, 0, 25, 'ASC');
+  });
+
+  it('returns to the first page when the sort direction changes', async () => {
+    await render(page([typoGroup], 60));
+    (fixture.debugElement.query(By.css('button.mat-mdc-paginator-navigation-next')).nativeElement as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(runService.getPatientErrorGroups).toHaveBeenCalledWith(7, 1, 25, 'DESC');
+
+    (fixture.nativeElement.querySelector('th.mat-column-affectedPatients') as HTMLElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(runService.getPatientErrorGroups.calls.mostRecent().args).toEqual([7, 0, 25, 'ASC']);
+  });
+
+  it('opens the group dialog when Enter or Space is pressed on a focused row', async () => {
+    await render(page([typoGroup]));
+
+    rows()[0].dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}));
+    expect(dialog.open).toHaveBeenCalledTimes(1);
+
+    const space = new KeyboardEvent('keydown', {key: ' ', bubbles: true, cancelable: true});
+    rows()[0].dispatchEvent(space);
+    expect(dialog.open).toHaveBeenCalledTimes(2);
+    expect(space.defaultPrevented).toBeTrue();
+  });
+
+  it('does not open the group dialog when Space is pressed on the node link', async () => {
+    await render(page([typoGroup]));
+
+    (rows()[0].querySelector('button.node-link') as HTMLButtonElement)
+      .dispatchEvent(new KeyboardEvent('keydown', {key: ' ', bubbles: true}));
+
+    expect(dialog.open).not.toHaveBeenCalled();
+  });
+
+  it('offers a retry after a failed request', async () => {
+    runService.getPatientErrorGroups.and.returnValues(throwError(() => new Error('boom')), of(page([typoGroup])));
+    fixture = TestBed.createComponent(PatientErrorGroupsComponent);
+    fixture.componentRef.setInput('runId', 7);
+    fixture.componentRef.setInput('schemaRoot', schemaRoot);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(rows().length).toBe(0);
+    const retry = fixture.nativeElement.querySelector('button.warning-btn') as HTMLButtonElement;
+    expect(retry).not.toBeNull();
+
+    retry.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(runService.getPatientErrorGroups).toHaveBeenCalledTimes(2);
+    expect(rows().length).toBe(1);
+    expect(fixture.nativeElement.querySelector('button.warning-btn')).toBeNull();
   });
 
   it('asks the server for the next page when the paginator moves on', async () => {

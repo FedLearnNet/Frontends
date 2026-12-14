@@ -6,6 +6,7 @@ import {configToConnectorDTO} from "../../models/connector-config";
 import {ConnectorDTO, ConnectorTriggerTypeEnum} from "../../dto/connector";
 import {ConnectorRunService} from "../../services/run.service";
 import {ConnectorRunDTO} from "../../dto/run";
+import {ImportStatusEnum} from "../../dto/connector.enum";
 import {
   MatCell,
   MatCellDef,
@@ -366,4 +367,5 @@ export class ViewConnectorComponent implements OnInit, OnDestroy {
   }
 
   protected readonly runStatusBadge = runStatusBadge;
+  protected readonly ImportStatusEnum = ImportStatusEnum;
 }

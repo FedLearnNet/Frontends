@@ -3,6 +3,7 @@ import {provideZonelessChangeDetection} from '@angular/core';
 import {provideHttpClient} from '@angular/common/http';
 import {provideHttpClientTesting} from '@angular/common/http/testing';
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
+import {By} from '@angular/platform-browser';
 import {of} from 'rxjs';
 import {TranslateModule, TranslateService} from '@ngx-translate/core';
 import {
@@ -42,8 +43,17 @@ describe('PatientErrorGroupDialogComponent', () => {
   let runService: jasmine.SpyObj<ConnectorRunService>;
   let dialog: jasmine.SpyObj<MatDialog>;
 
-  function page(results: ConnectorRunPatientLogDTO[]): LogPage<ConnectorRunPatientLogDTO> {
-    return {page: 0, pageSize: 25, totalCount: results.length, results};
+  function page(results: ConnectorRunPatientLogDTO[], totalCount = results.length): LogPage<ConnectorRunPatientLogDTO> {
+    return {page: 0, pageSize: 25, totalCount, results};
+  }
+
+  async function search(text: string): Promise<void> {
+    const input = fixture.nativeElement.querySelector('input.patient-search') as HTMLInputElement;
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    await new Promise(resolve => setTimeout(resolve, 400));
+    fixture.detectChanges();
+    await fixture.whenStable();
   }
 
   beforeEach(async () => {
@@ -100,16 +110,26 @@ describe('PatientErrorGroupDialogComponent', () => {
   });
 
   it('searches the server by patient id on the first page after the debounce', async () => {
+    runService.getPatientErrorGroupErrors.and.returnValue(of(page(errorRows, 60)));
     await render();
-
-    const input = fixture.nativeElement.querySelector('input.patient-search') as HTMLInputElement;
-    input.value = 'p1';
-    input.dispatchEvent(new Event('input'));
-    await new Promise(resolve => setTimeout(resolve, 400));
+    (fixture.debugElement.query(By.css('button.mat-mdc-paginator-navigation-next')).nativeElement as HTMLButtonElement).click();
     fixture.detectChanges();
     await fixture.whenStable();
+    expect(runService.getPatientErrorGroupErrors).toHaveBeenCalledWith(7, 101, 1, 25, undefined);
 
-    expect(runService.getPatientErrorGroupErrors).toHaveBeenCalledWith(7, 101, 0, 25, 'p1');
+    await search('p1');
+
+    expect(runService.getPatientErrorGroupErrors.calls.mostRecent().args).toEqual([7, 101, 0, 25, 'p1']);
+  });
+
+  it('does not search again when the text differs only by surrounding whitespace', async () => {
+    await render();
+    await search('p1');
+    const calls = runService.getPatientErrorGroupErrors.calls.count();
+
+    await search('p1 ');
+
+    expect(runService.getPatientErrorGroupErrors.calls.count()).toBe(calls);
   });
 
   it('opens the schema node dialog from the header node link', async () => {

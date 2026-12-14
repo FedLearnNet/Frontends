@@ -17,8 +17,8 @@
       }
     </lib-kv>
     <lib-kv [label]="'PATIENT_ERRORS.EXPECTED_VALUE' | translate">
-      @if (expected(); as expected) {
-        {{ expected.key | translate: expected.params }}
+      @if (expected; as label) {
+        {{ label.key | translate: label.params }}
       }
     </lib-kv>
     <lib-kv [label]="'GRID.MESSAGE' | translate" [value]="data.group.message"/>
