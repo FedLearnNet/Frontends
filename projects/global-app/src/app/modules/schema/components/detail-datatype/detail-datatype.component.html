@@ -86,7 +86,7 @@
 
           <mat-form-field class="full-width" appearance="outline">
             <mat-label>{{ 'GRID.TYPE' | translate }}</mat-label>
-            <mat-select [formField]="dataTypeForm.type">
+            <mat-select [formField]="dataTypeForm.type" (selectionChange)="clearTypeSpecificRules()">
               @for (type of types; track type.value) {
                 <mat-option [value]="type.value">{{ type.viewValue }}</mat-option>
               }
@@ -224,6 +224,7 @@
                 type="text"
                 [placeholder]="('GRID.VALUE' | translate)"
                 [value]="toCheckValue()"
+                [disabled]="hasUnsavedRules()"
                 (input)="toCheckValue.set($any($event.target).value)"
                 (keydown.enter)="$event.preventDefault()">
               @if (checkValidationResource.isLoading()) {
@@ -236,7 +237,9 @@
               } @else if (checkResult()) {
                 <mat-icon matSuffix class="check-result--invalid">error</mat-icon>
               }
-              @if (!checkValidationResource.isLoading() && checkResult() && !checkResult()!.valid) {
+              @if (hasUnsavedRules()) {
+                <mat-hint>Save the datatype first to check values against the updated rules.</mat-hint>
+              } @else if (!checkValidationResource.isLoading() && checkResult() && !checkResult()!.valid) {
                 <mat-hint class="check-result--invalid">
                   {{ checkResult()!.message ?? ('VALIDATION.VALIDATION_FAILED' | translate) }}
                 </mat-hint>

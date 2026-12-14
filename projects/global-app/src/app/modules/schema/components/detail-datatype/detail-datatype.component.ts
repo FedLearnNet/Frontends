@@ -1,10 +1,9 @@
-import {Component, inject, signal, ChangeDetectionStrategy, input, effect, computed, linkedSignal, debounced} from '@angular/core';
+import {Component, inject, signal, input, computed, linkedSignal, debounced} from '@angular/core';
 import {MatButtonModule} from "@angular/material/button";
-import {FormsModule} from "@angular/forms";
 import {MatInputModule} from "@angular/material/input";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {DataTypeService} from "@global-app/schema/services/datatype.service";
-import {DataTypeNodeDTO, DataTypes, DataTypeValidationType} from "../../dto/datatype";
+import {DataTypes, DataTypeValidationType} from "../../dto/datatype";
 import {MatSelectModule} from "@angular/material/select";
 import {MatChipEditedEvent, MatChipInputEvent, MatChipsModule} from "@angular/material/chips";
 import {COMMA, ENTER} from "@angular/cdk/keycodes";
@@ -12,7 +11,7 @@ import {MatIconModule} from "@angular/material/icon";
 import {MatTooltipModule} from "@angular/material/tooltip";
 import {TranslatePipe} from "@ngx-translate/core";
 import {dataTypeCombinations} from "@global-app/schema/model/datatype";
-import {ActivatedRoute, Router} from "@angular/router";
+import {Router} from "@angular/router";
 import {HeaderComponent} from "@shared-lib/components/header/header.component";
 import {PageWrapperComponent} from "@shared-lib/components/page-wrapper/page-wrapper.component";
 import {InfoCardComponent} from "@shared-lib/components/info-card/info-card.component";
@@ -49,17 +48,16 @@ import {firstValueFrom} from "rxjs";
   ]
 })
 export class DetailDatatypeComponent {
-  protected readonly DataTypes = DataTypes;
-  readonly types = dataTypeCombinations;
-  readonly separatorKeysCodes = [ENTER, COMMA] as const;
-
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dataTypeService = inject(DataTypeService);
 
   readonly dataTypeId = input<string>();
-  protected readonly dataTypeResource = this.dataTypeService.resource(this.dataTypeId);
 
+  protected readonly DataTypes = DataTypes;
+  protected readonly types = dataTypeCombinations;
+  protected readonly separatorKeysCodes = [ENTER, COMMA] as const;
+
+  protected readonly dataTypeResource = this.dataTypeService.resource(this.dataTypeId);
   private readonly dataTypeFormValue = linkedSignal(() => {
 
     if (this.dataTypeResource.hasValue()) {
@@ -97,7 +95,6 @@ export class DetailDatatypeComponent {
     }
   );
 
-  // TODO translate
   protected readonly pageTitle = computed(() => {
     const data = this.dataTypeFormValue();
     if (data.id) {
@@ -117,12 +114,20 @@ export class DetailDatatypeComponent {
 
   });
 
+  protected readonly hasUnsavedRules = computed(() =>
+    this.dataTypeFormValue().type === DataTypes.CATEGORICAL
+      ? this.dataTypeForm.options().dirty()
+      : this.dataTypeForm.validations().dirty()
+  );
+
   protected readonly toCheckValue = signal('');
   private readonly debouncedToCheckValue = debounced(() => this.toCheckValue().trim(), 400);
+
   protected readonly checkValidationResource = this.dataTypeService.checkValidationResource(
     this.dataTypeId,
-    this.debouncedToCheckValue.value
+    computed(() => this.hasUnsavedRules() ? undefined : this.debouncedToCheckValue.value())
   );
+
   protected readonly checkResult = computed(() =>
     this.checkValidationResource.hasValue() ? this.checkValidationResource.value() : undefined
   );
@@ -132,10 +137,12 @@ export class DetailDatatypeComponent {
       ...old,
       {name: '', validator: '', message: ''}
     ]);
+    this.dataTypeForm.validations().markAsDirty();
   }
 
   protected removeValidator(index: number) {
     this.dataTypeForm.validations().value.update((old) => old.filter((_, i) => i !== index));
+    this.dataTypeForm.validations().markAsDirty();
   }
 
   protected addOption(event: MatChipInputEvent): void {
@@ -144,6 +151,7 @@ export class DetailDatatypeComponent {
     if (!this.dataTypeForm.options().value().includes(value)) {
       this.removeOption(value);
       this.dataTypeForm.options().value.update((old) => [...old, value])
+      this.dataTypeForm.options().markAsDirty();
     }
 
     event.chipInput!.clear();
@@ -153,6 +161,7 @@ export class DetailDatatypeComponent {
     this.dataTypeForm.options().value.update((old) => [
       ...old.filter(currentOption => currentOption !== option)
     ])
+    this.dataTypeForm.options().markAsDirty();
   }
 
   protected editOption(option: string, event: MatChipEditedEvent) {
@@ -163,18 +172,19 @@ export class DetailDatatypeComponent {
     this.dataTypeForm.options().value.update((old) => [
       ...old.map((opt) => option === opt ? value : opt)
     ]);
+    this.dataTypeForm.options().markAsDirty();
   }
 
-
-  onTypeChange(): void {
-    // this.data().validations = [];
-    // this.data().options = [];
+  protected clearTypeSpecificRules() {
+    this.dataTypeForm.validations().value.set([]);
+    this.dataTypeForm.options().value.set([]);
+    this.dataTypeForm.validations().markAsDirty();
+    this.dataTypeForm.options().markAsDirty();
   }
 
   private async handleSubmit() {
 
     const dataType = this.dataTypeForm().value();
-
 
     const request = dataType.id
       ? this.dataTypeService.update(dataType)
@@ -182,6 +192,7 @@ export class DetailDatatypeComponent {
 
     try {
       const response = await firstValueFrom(request);
+      this.dataTypeForm().reset();
 
       if (response.id) {
         await this.router.navigate(['/data-modelling', 'data-types', response.id]);
