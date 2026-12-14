@@ -1,10 +1,11 @@
 import {DEFAULT_DATAMODELER_API_PREFIX} from '@shared-lib/constants/datamodeler.constants';
-import {inject, Injectable} from '@angular/core';
+import {inject, Injectable, Signal} from '@angular/core';
 import {ApiService} from '@shared-lib/services/api.service';
 import {environment} from '@global-app/env/environment';
-import {catchError, map, Observable, of, tap} from 'rxjs';
-import {HttpParams} from "@angular/common/http";
+import {catchError, map, Observable, of} from 'rxjs';
+import {HttpParams, httpResource} from "@angular/common/http";
 import {
+  DataTypeCheckValidationDTO,
   DataTypeDetailDTO,
   DataTypeDetailFlatten,
   DataTypeNodeDTO,
@@ -31,6 +32,21 @@ export class DataTypeService {
     return this.apiService.get<DataTypeNodeDTO>(`${this.getBaseUrl()}${id}`).pipe(
       catchError((err) => this.errorSnackbarService.showSnackBar(err,
         this.translate.instant('ERROR.FAILED_TO_FETCH', {name: this.translate.instant('GRID.DATA_TYPE').toLowerCase()}))));
+  }
+
+  resource(id: Signal<string | undefined>) {
+    return httpResource<DataTypeNodeDTO>(() => {
+      const identifier = id();
+
+      if (!identifier) {
+        return undefined;
+      }
+
+      return {
+        url: `${this.getBaseUrl()}${identifier}`
+      }
+
+    })
   }
 
   getAll(page: number, pageSize: number, ontologyId?: string, search?: string): Observable<PaginatedResponse<DataTypeNodeDTO>> {
@@ -118,17 +134,20 @@ export class DataTypeService {
     );
   }
 
-  checkValidation(dataType: DataTypeNodeDTO, value: string): Observable<Response> {
-    const queryParam = new HttpParams().set('value', value)
+  checkValidationResource(id: Signal<string | undefined>, value: Signal<string | undefined>) {
+    return httpResource<DataTypeCheckValidationDTO>(() => {
+      const identifier = id();
+      const toCheck = value();
 
-    return this.apiService.get<Response>(`${this.getBaseUrl()}${dataType.id}/check-validations`, queryParam).pipe(
-      catchError((err) => this.errorSnackbarService.showSnackBar(err,
-        this.translate.instant('VALIDATION.VALIDATION_FAILED', {name: this.translate.instant('BUTTON.CLOSE').toLowerCase()}))),
-      tap(() => {
-        const errorMessage = this.translate.instant('VALIDATION.VALIDATION_SUCCESSFUL');
-        this.errorSnackbarService.showSnackBar(errorMessage, this.translate.instant('BUTTON.CLOSE'));
-      })
-    );
+      if (!identifier || !toCheck) {
+        return undefined;
+      }
+
+      return {
+        url: `${this.getBaseUrl()}${identifier}/check-validations`,
+        params: {value: toCheck}
+      }
+    })
   }
 
   private getBaseUrl(): string {

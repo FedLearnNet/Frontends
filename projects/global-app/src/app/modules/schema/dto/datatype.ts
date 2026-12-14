@@ -22,6 +22,11 @@ export interface DataTypeValidationDTO {
   message: string;
 }
 
+export interface DataTypeCheckValidationDTO {
+  valid: boolean;
+  message: string | null;
+}
+
 export enum DataTypes {
   INT = "INT",
   FLOAT = "FLOAT",
