@@ -25,7 +25,7 @@
     </div>
   </lib-header>
 
-  <lib-page-wrapper [error]="dataTypeResource.error()" [isLoading]="dataTypeResource.isLoading()" [skeletonOnLoading]="true">
+  <lib-page-wrapper [error]="dataTypeResource.error()?.message" [isLoading]="dataTypeResource.isLoading()" [skeletonOnLoading]="true">
     <div class="datatype-detail">
       <section class="datatype-detail__intro">
         <lib-info-card

@@ -199,25 +199,6 @@ export class DetailDatatypeComponent {
       } else {
         await this.router.navigate(['/data-modelling', 'data-types']);
       }
-    } catch (error) {
-      console.log(error);
-    }
-
-
-    // request.subscribe({
-    //   next: (saved) => {
-    //     const savedId = saved.id ?? data.id;
-    //     if (savedId) {
-    //       this.router.navigate(['/data-modelling/data-types', savedId]);
-    //     } else {
-    //       this.router.navigate(['/data-modelling/data-types']);
-    //     }
-    //   },
-    //   error: (err) => {
-    //     this.saving.set(false);
-    //     this.error.set(err?.message ?? 'Error saving datatype.');
-    //   },
-    // });
+    } catch { /* empty */ }
   }
-
 }
