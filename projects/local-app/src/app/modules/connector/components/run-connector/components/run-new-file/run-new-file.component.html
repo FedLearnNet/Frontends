@@ -34,6 +34,14 @@
           {{ 'MULTI_SUPPORTING_IMPORT' | translate }}
         </button>
       }
+
+      @if (showDeleteAfterImport()) {
+        <mat-slide-toggle class="delete-after-import-toggle"
+                          [checked]="deleteAfterImport()"
+                          (change)="deleteAfterImport.set($event.checked)">
+          {{ 'DIALOG.RUN_CONNECTOR.DELETE_SOURCE_FILE_AFTER_RUN' | translate }}
+        </mat-slide-toggle>
+      }
     }
   </div>
 }
