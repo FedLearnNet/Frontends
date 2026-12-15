@@ -2,7 +2,7 @@ import {Component, computed, inject, input, OnDestroy, OnInit, ViewChild, Change
 import {CohortResource} from '@local-app/cohort/services/cohort-route-resources';
 import {ActivatedRoute, Data, Router} from "@angular/router";
 import {ConnectorService} from "../../services/connector-crud.service";
-import {configToConnectorDTO} from "../../models/connector-config";
+import {configToConnectorDTO, connectorDTOToConfig} from "../../models/connector-config";
 import {ConnectorDTO, ConnectorTriggerTypeEnum} from "../../dto/connector";
 import {ConnectorRunService} from "../../services/run.service";
 import {ConnectorRunDTO} from "../../dto/run";
@@ -25,7 +25,7 @@ import {ConnectorRunDialogComponent} from "../run-connector/components/run-dialo
 import {MatDialog} from "@angular/material/dialog";
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ConfirmDialogComponent} from '@shared-lib/components/confirm-dialog/confirm-dialog.component';
-import {interval, Subscription} from 'rxjs';
+import {interval, map, Subscription} from 'rxjs';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatTooltip} from '@angular/material/tooltip';
 import {MatMenu, MatMenuItem} from '@angular/material/menu';
@@ -262,7 +262,18 @@ export class ViewConnectorComponent implements OnInit, OnDestroy {
 
     dialogRef.afterClosed().subscribe(() => {
       this.loadRuns();
+      this.reloadConnector();
     });
+  }
+
+  /** The dialog may have replaced the file or deleted it after the run, and a later save of this page sends its copy back. */
+  private reloadConnector(): void {
+    const connectorId = this.connector?.id;
+    if (!connectorId) return;
+
+    this.connectorService.get(connectorId)
+      .pipe(map(connectorDTOToConfig))
+      .subscribe(connector => this.connector = connector);
   }
 
   asJSON(): void {
