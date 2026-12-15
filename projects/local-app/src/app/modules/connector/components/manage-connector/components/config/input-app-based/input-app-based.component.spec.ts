@@ -75,33 +75,23 @@ describe('InputAppBasedComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('uploads via FileService, gates isValid while in flight, and recomputes required validity', () => {
+  it('uploads via FileService and gates isValid while upload is in flight', () => {
     const file = new File(['zip'], 'input.zip', {type: 'application/zip'});
+    component.inputValid = true;
     component.changeInput({input_archive: file});
 
     expect(fileServiceSpy.upload).toHaveBeenCalledWith(file);
     expect(component.isValid).toBeFalse();
 
-    // First upload completes, but second_input is still required and missing -> isValid must stay false.
     upload$.next({progress: 100, inProgress: false, result: {id: 42} as any});
     upload$.complete();
 
     expect(component.inputs['input_archive']).toBe(42);
-    expect(component.isValid).toBeFalse();
-
-    // Once the second required input also resolves, isValid becomes true.
-    const second$ = new Subject<UploadFileProgress>();
-    fileServiceSpy.upload.and.returnValue(second$.asObservable());
-    component.changeInput({input_archive: 42, second_input: new File(['b'], 'b.xlsx')});
-    expect(component.isValid).toBeFalse();
-
-    second$.next({progress: 100, inProgress: false, result: {id: 43} as any});
-    second$.complete();
-    expect(component.inputs['second_input']).toBe(43);
     expect(component.isValid).toBeTrue();
   });
 
   it('clears the File entry and keeps isValid false when upload fails', () => {
+    component.inputValid = true;
     fileServiceSpy.upload.and.returnValue(throwError(() => new Error('upload failed')));
     component.changeInput({input_archive: new File(['x'], 'broken.zip')});
 

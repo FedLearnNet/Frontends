@@ -29,6 +29,7 @@
       <lib-app-run-input [app]="app"
                          [directUploadToWorkflow]="undefined"
                          (inputChanged)="changeInput($event)"
+                         (formsValid)="inputValid = $event"
       />
     } @else {
       <lib-hint-card>There are no inputs</lib-hint-card>

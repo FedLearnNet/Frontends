@@ -6,8 +6,7 @@ import {
 } from "@shared-lib/modules/app-execution/components/app-run-hyperparameter/app-run-hyperparameter.component";
 import {AppRunInputComponent} from "@shared-lib/modules/app-execution/components/app-run-input/app-run-input.component";
 import {
-  ToolHyperParamConfigDTO,
-  ToolInputConfigDTO
+  ToolHyperParamConfigDTO
 } from "@shared-lib/modules/app-execution/dto/config";
 import {StoreActions} from "@shared-lib/modules/store/store/store.actions";
 import {selectSelectedApp, selectStoreError, selectStoreLoading} from "@shared-lib/modules/store/store/store.selectors";
@@ -71,6 +70,7 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
   inputValid: boolean = true;
   hyperParamValid: boolean = true;
   private pendingUploads = 0;
+  private readonly failedUploadKeys = new Set<string>();
 
   constructor() {
     effect(() => {
@@ -146,42 +146,17 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
   });
 
   changeInput(data: { [key: string]: any }): void {
-    const input: ToolInputConfigDTO[] = this.appDetail()?.appConfig.input ?? [];
-    const nextInputs: { [key: string]: any } = {...data};
-    const filesToUpload: Array<{ name: string; value: File | FileList | File[] }> = [];
-    input.forEach((entry) => {
+    const previous = this.inputs;
+    this.inputs = {...data};
+    for (const entry of this.appDetail()?.appConfig.input ?? []) {
       const name = entry.variableName ?? entry.name;
-      if ((nextInputs[name] == null || nextInputs[name] === '') && typeof this.inputs[name] === 'number') {
-        nextInputs[name] = this.inputs[name];
+      if ((this.inputs[name] == null || this.inputs[name] === '') && typeof previous[name] === 'number') {
+        this.inputs[name] = previous[name];
       }
-      if (this.isFileValue(nextInputs[name])) {
-        filesToUpload.push({name, value: nextInputs[name]});
+      if (this.isFileValue(this.inputs[name])) {
+        this.onFileSelected(name, this.inputs[name]);
       }
-    });
-    this.inputs = nextInputs;
-    this.inputValid = this.areRequiredInputsPresent();
-    filesToUpload.forEach(({name, value}) => this.onFileSelected(name, value));
-  }
-
-  private areRequiredInputsPresent(): boolean {
-    const input: ToolInputConfigDTO[] = this.appDetail()?.appConfig.input ?? [];
-    return input.every((entry) => {
-      if (!entry.required) {
-        return true;
-      }
-      const name = entry.variableName ?? entry.name;
-      const val = this.inputs[name];
-      if (val == null || val === '') {
-        return false;
-      }
-      if (typeof val === 'number') {
-        return true;
-      }
-      if (this.isFileValue(val)) {
-        return true;
-      }
-      return val.length !== 0;
-    });
+    }
   }
 
   private isFileValue(v: any): v is File | FileList | File[] {
@@ -201,6 +176,7 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
     if (!file) return;
 
     // Upload tool inputs through the general /files/upload store so the connector tabular analyzer is untouched.
+    this.failedUploadKeys.delete(key);
     this.pendingUploads++;
     this.fileService.upload(file).pipe(
       filter(event => !event.inProgress && !!event.result?.id),
@@ -209,8 +185,8 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
         console.error(this.translate.instant('ERROR.ERROR_IMPORTING_FILE'), error);
         if (this.isFileValue(this.inputs[key])) {
           delete this.inputs[key];
-          this.inputValid = this.areRequiredInputsPresent();
         }
+        this.failedUploadKeys.add(key);
         return EMPTY;
       }),
       finalize(() => {
@@ -218,12 +194,11 @@ export class InputAppBasedComponent implements ConnectorStepConfig<ConnectorDTO>
       })
     ).subscribe((uploaded: FileDTO): void => {
       this.inputs[key] = uploaded.id;
-      this.inputValid = this.areRequiredInputsPresent();
     });
   }
 
   get isValid(): boolean {
-    return this.inputValid && this.hyperParamValid && this.pendingUploads === 0;
+    return this.inputValid && this.hyperParamValid && this.pendingUploads === 0 && this.failedUploadKeys.size === 0;
   }
 
   getHyperParamName(hyperparam: ToolHyperParamConfigDTO): string {
