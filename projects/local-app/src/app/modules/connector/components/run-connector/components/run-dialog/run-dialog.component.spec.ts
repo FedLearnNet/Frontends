@@ -217,6 +217,18 @@ describe('ConnectorRunDialogComponent', () => {
       expect(component.runInProgress()).toBeFalse();
     });
 
+    it('does not close a dialog that is already gone when a started run answers', async () => {
+      const answer = new Subject<ConnectorRunDTO>();
+      runService.runConnector.and.returnValue(answer);
+      await open();
+
+      component.onRunClick();
+      fixture.destroy();
+      answer.next({} as ConnectorRunDTO);
+
+      expect(dialogRef.close).not.toHaveBeenCalled();
+    });
+
     it('a failed save starts no run and keeps the dialog open', async () => {
       spyOn(console, 'error');
       connectorService.patch.and.returnValue(throwError(() => new Error('save failed')));

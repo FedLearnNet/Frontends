@@ -82,16 +82,17 @@ export class ConnectorRunDialogComponent implements OnInit {
 
   readonly connectorLoaded = computed(() => this.connector().id !== undefined);
 
-  readonly isFileConnector = computed(() => {
+  private readonly fileInputConfig = computed(() => {
     const inputConfig = this.connector().inputConfig;
-    return !!inputConfig && isFileUploadSettings(inputConfig);
+    return inputConfig && isFileUploadSettings(inputConfig) ? inputConfig : undefined;
   });
 
+  readonly isFileConnector = computed(() => this.fileInputConfig() !== undefined);
+
   /** An absent value means off, as in the backend (FileUploadSettingsDTO), not the wizard's default. */
-  private readonly savedDeleteAfterImport = computed(() => {
-    const inputConfig = this.connector().inputConfig;
-    return !!inputConfig && isFileUploadSettings(inputConfig) && inputConfig.deleteUnneededFileAfterSuccess === true;
-  });
+  private readonly savedDeleteAfterImport = computed(
+    () => this.fileInputConfig()?.deleteUnneededFileAfterSuccess === true
+  );
 
   readonly hasUnmappedRequiredFields = computed(
     () => this.connectorLoaded() && this.unmappedRequiredFields().length > 0
@@ -146,13 +147,16 @@ export class ConnectorRunDialogComponent implements OnInit {
       ? of(null)
       : this.saveDeleteAfterImport(connectorId, this.deleteAfterImport());
     saveSetting$
-      .pipe(switchMap(() =>
-        this.connectorRunService.runConnector(connectorId, this.deleteExistingPatients(), this.dryRun())
+      .pipe(
+        switchMap(() => this.connectorRunService
+          .runConnector(connectorId, this.deleteExistingPatients(), this.dryRun())
           .pipe(catchError(err => {
             // Whatever refused the start, only the backend knows whether the source file is still there.
             this.loadConnector();
             return throwError(() => err);
-          }))))
+          }))),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: () => {
           this.dialogRef.close(true)
@@ -251,8 +255,8 @@ export class ConnectorRunDialogComponent implements OnInit {
   }
 
   private loadFileDetail(): void {
-    const inputConfig = this.connector().inputConfig;
-    if (!inputConfig || !isFileUploadSettings(inputConfig)) {
+    const inputConfig = this.fileInputConfig();
+    if (!inputConfig) {
       return;
     }
     const fileId = inputConfig.fileId;

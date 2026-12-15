@@ -1,4 +1,5 @@
-import {Component, computed, inject, input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, signal} from '@angular/core';
+import {Component, computed, DestroyRef, inject, input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, signal} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {CohortResource} from '@local-app/cohort/services/cohort-route-resources';
 import {ActivatedRoute, Data, Router} from "@angular/router";
 import {ConnectorService} from "../../services/connector-crud.service";
@@ -92,6 +93,7 @@ export class ViewConnectorComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private activatedRoute = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
   private connectorService = inject(ConnectorService);
   private translateService = inject(TranslateService);
   private connectorRunService = inject(ConnectorRunService);
@@ -272,8 +274,11 @@ export class ViewConnectorComponent implements OnInit, OnDestroy {
     if (!connectorId) return;
 
     this.connectorService.get(connectorId)
-      .pipe(map(connectorDTOToConfig))
-      .subscribe(connector => this.connector = connector);
+      .pipe(map(connectorDTOToConfig), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: connector => this.connector = connector,
+        error: () => { /* ConnectorService.get has shown the error; the page keeps its current copy. */ },
+      });
   }
 
   asJSON(): void {
