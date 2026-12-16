@@ -6,6 +6,7 @@ import {MatCheckbox} from '@angular/material/checkbox';
 import {MATERIAL_ANIMATIONS} from '@angular/material/core';
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from '@angular/material/dialog';
 import {MatSlideToggle} from '@angular/material/slide-toggle';
+import {By} from '@angular/platform-browser';
 import {Router} from '@angular/router';
 import {TranslateService} from '@ngx-translate/core';
 import {NO_NETWORK_ACCESS} from '@shared-lib/modules/store/model/network-access';
@@ -175,6 +176,31 @@ describe('ConnectorRunDialogComponent', () => {
       expect(connectorService.patch).toHaveBeenCalledBefore(runService.runConnector);
       expect(runService.runConnector).toHaveBeenCalledOnceWith(3, false, false);
       expect(dialogRef.close).toHaveBeenCalledWith(true);
+    });
+
+    it('the toggle in the rendered dialog shows the saved value, and flipping it is saved on Run', async () => {
+      connectorService.get.and.returnValue(
+        of(connector({fileExists: true, deleteUnneededFileAfterSuccess: true})));
+      await open();
+      fixture.debugElement.query(By.directive(RunNewFileComponent)).componentInstance.newFile.set(true);
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      const toggle: HTMLElement = fixture.nativeElement.querySelector('mat-slide-toggle');
+      expect(toggle).not.toBeNull();
+      expect(toggle.querySelector('button')!.getAttribute('aria-checked')).toBe('true');
+
+      toggle.querySelector('button')!.click();
+      await fixture.whenStable();
+
+      expect(component.deleteAfterImport()).toBeFalse();
+
+      component.onRunClick();
+
+      expect(connectorService.patch).toHaveBeenCalledTimes(1);
+      const saved = connectorService.patch.calls.mostRecent().args[0];
+      expect((saved.inputConfig as {deleteUnneededFileAfterSuccess: boolean}).deleteUnneededFileAfterSuccess).toBeFalse();
+      expect(connectorService.patch).toHaveBeenCalledBefore(runService.runConnector);
     });
 
     it('does not save an unchanged setting', async () => {
