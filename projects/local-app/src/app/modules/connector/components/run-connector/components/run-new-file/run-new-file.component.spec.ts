@@ -1,7 +1,11 @@
 import {Component, NO_ERRORS_SCHEMA, Pipe, PipeTransform, signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {FormsModule} from '@angular/forms';
+import {MatCheckbox} from '@angular/material/checkbox';
 import {MATERIAL_ANIMATIONS} from '@angular/material/core';
 import {MatDialog} from '@angular/material/dialog';
+import {MatSlideToggle} from '@angular/material/slide-toggle';
+import {By} from '@angular/platform-browser';
 import {TranslateService} from '@ngx-translate/core';
 import {RunNewFileComponent} from './run-new-file.component';
 import {ConnectorDTO} from '../../../../dto/connector';
@@ -16,7 +20,9 @@ class TranslateStubPipe implements PipeTransform {
 /** Hands the connector down the way the wizard's file step does: a new object on every change. */
 @Component({
   template: `@if (shown()) {
-    <app-run-new-file [config]="config()"/>
+    <app-run-new-file [config]="config()"
+                      [showDeleteAfterImport]="showDeleteAfterImport()"
+                      [(deleteAfterImport)]="deleteAfterImport"/>
   }`,
   imports: [RunNewFileComponent],
 })
@@ -24,6 +30,8 @@ class FileStepHostComponent {
   static fileExistsAtStart = false;
   readonly config = signal<ConnectorDTO>(connector(FileStepHostComponent.fileExistsAtStart));
   readonly shown = signal(true);
+  readonly showDeleteAfterImport = signal(false);
+  readonly deleteAfterImport = signal(false);
 }
 
 describe('RunNewFileComponent', () => {
@@ -47,7 +55,7 @@ describe('RunNewFileComponent', () => {
       ],
     });
     TestBed.overrideComponent(RunNewFileComponent, {
-      set: {imports: [TranslateStubPipe], schemas: [NO_ERRORS_SCHEMA]},
+      set: {imports: [TranslateStubPipe, FormsModule, MatCheckbox, MatSlideToggle], schemas: [NO_ERRORS_SCHEMA]},
     });
     dialog = TestBed.inject(MatDialog);
   });
@@ -95,6 +103,42 @@ describe('RunNewFileComponent', () => {
     await fixture.whenStable();
 
     expect(dialog.openDialogs.length).toBe(0);
+  });
+
+  describe('delete-after-import setting', () => {
+    function slideToggle(): MatSlideToggle | undefined {
+      return fixture.debugElement.query(By.directive(MatSlideToggle))?.componentInstance;
+    }
+
+    async function openNewFileSection(): Promise<void> {
+      fixture.debugElement.query(By.directive(RunNewFileComponent)).componentInstance.newFile.set(true);
+      await fixture.whenStable();
+    }
+
+    it('offers the delete-after-import setting in the new-file section when the host asks for it', async () => {
+      await render(true);
+      fixture.componentInstance.showDeleteAfterImport.set(true);
+      fixture.componentInstance.deleteAfterImport.set(true);
+      await fixture.whenStable();
+
+      expect(slideToggle()).toBeUndefined();
+
+      await openNewFileSection();
+
+      expect(slideToggle()?.checked).toBeTrue();
+
+      fixture.debugElement.query(By.css('mat-slide-toggle button')).nativeElement.click();
+      await fixture.whenStable();
+
+      expect(fixture.componentInstance.deleteAfterImport()).toBeFalse();
+    });
+
+    it('does not offer the setting unless the host asks for it', async () => {
+      await render(true);
+      await openNewFileSection();
+
+      expect(slideToggle()).toBeUndefined();
+    });
   });
 });
 

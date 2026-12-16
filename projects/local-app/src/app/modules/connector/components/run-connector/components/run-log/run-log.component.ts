@@ -1,7 +1,6 @@
 import {
   AfterViewInit,
   Component,
-  computed,
   inject,
   Input,
   input,
@@ -33,7 +32,6 @@ import {mapNumericTypeToRunLogsType, RunLogsType} from "../../../../enum/run-log
 import {ConnectorRunService} from "../../../../services/run.service";
 import {catchError, finalize, Observable, of, tap} from "rxjs";
 import {LEVEL_VARIANTS, TYPE_VARIANTS} from '../../../../constansts/log.constants';
-import {SchemaNodeNestedDto, SchemaRootNodeDto} from '@local-app/cohort/dto/schema';
 import {MatFormField, MatLabel} from '@angular/material/form-field';
 import {MatInput} from '@angular/material/input';
 import {TitleCasePipe} from '@angular/common';
@@ -66,8 +64,6 @@ export class RunConnectorLogComponent implements OnInit, AfterViewInit {
   @Input() type: RunLogsType | number = RunLogsType.ERROR;
 
   readonly runId = input<number>();
-  readonly showPatientId = input<boolean>(false);
-  readonly schemaRoot = input<SchemaRootNodeDto>();
 
   data = signal<(ConnectorRunPatientLogDTO | ConnectorRunLogRowDTO)[]>([]);
 
@@ -80,7 +76,7 @@ export class RunConnectorLogComponent implements OnInit, AfterViewInit {
   private readonly connectorRunService = inject(ConnectorRunService);
   private readonly paginatorStateService = inject(PaginatorStateService);
 
-  readonly selectConfigs: { [key: number]: { label: string; variants: string[] | (() => string[]); key: string } } = {
+  readonly selectConfigs: { [key: number]: { label: string; variants: readonly string[]; key: string } } = {
     [RunLogsType.ERROR]: {
       label: 'GRID.SEVERITY',
       variants: this.levelVariants,
@@ -91,33 +87,10 @@ export class RunConnectorLogComponent implements OnInit, AfterViewInit {
       variants: this.typesVariants,
       key: 'logType',
     },
-    [RunLogsType.HARMONIZER]: {
-      label: 'GRID.FIELDS',
-      variants: () => this.fieldsVariants(),
-      key: 'field',
-    },
   };
 
-  fieldsVariants = computed(() => {
-    if (!this.showPatientId()) return [];
-
-    return Array.from(
-      new Set(
-        this.data()
-          .filter((log): log is ConnectorRunPatientLogDTO => 'field' in log)
-          .map(log => log.field!)
-      )
-    );
-  });
-
   get currentConfig() {
-    const config = this.selectConfigs[this.type];
-    if (!config) return undefined;
-
-    const variants =
-      typeof config.variants === 'function' ? config.variants() : config.variants;
-
-    return {...config, variants};
+    return this.selectConfigs[this.type];
   }
 
   get paginatorKey(): string {
@@ -134,7 +107,7 @@ export class RunConnectorLogComponent implements OnInit, AfterViewInit {
     this.displayedColumns = [...this.getBaseColumns(), ...this.displayedColumns];
 
     if (this.type === RunLogsType.ERROR) {
-      this.selectedFilter.set(['INFO']);
+      this.selectedFilter.set(['INFO', 'WARNING']);
       this.selectedFilterKey.set('severity');
     }
 
@@ -163,10 +136,6 @@ export class RunConnectorLogComponent implements OnInit, AfterViewInit {
   }
 
   private getBaseColumns(): string[] {
-    if (this.showPatientId()) {
-      return ['patientId', 'field'];
-    }
-
     switch (this.type) {
       case RunLogsType.RUN_ERROR:
         return ['logType'];
@@ -175,27 +144,6 @@ export class RunConnectorLogComponent implements OnInit, AfterViewInit {
       default:
         return ['level', 'logType'];
     }
-  }
-
-  private findNodeById(nodes: SchemaNodeNestedDto[], id: number): SchemaNodeNestedDto | undefined {
-    for (const node of nodes) {
-      if (node.id === id) return node;
-      if (node.childNodes?.length) {
-        const found = this.findNodeById(node.childNodes, id);
-        if (found) return found;
-      }
-    }
-    return undefined;
-  }
-
-  private mapFieldIdsToNames(rows: ConnectorRunPatientLogDTO[], schemaRoot: SchemaRootNodeDto) {
-    return rows.map(row => {
-      const node = this.findNodeById(schemaRoot.childNodes ?? [], Number(row.field));
-      return {
-        ...row,
-        field: node ? node.name : row.field
-      };
-    });
   }
 
   protected onPageChange(event: PageEvent): void {
@@ -214,22 +162,11 @@ export class RunConnectorLogComponent implements OnInit, AfterViewInit {
     const logs$: Observable<(ConnectorRunPatientLogDTO | ConnectorRunLogRowDTO)[]> =
       this.type === RunLogsType.ERROR
         ? this.connectorRunService.getErrorLogs(this.runId()!)
-        : this.connectorRunService.getRunErrorLogs(
-          this.runId()!, this.type
-        );
+        : this.connectorRunService.getRunErrorLogs(this.runId()!);
 
     logs$
       .pipe(
-        tap((logs) => {
-          const schemaRoot = this.schemaRoot();
-          if (this.type === RunLogsType.HARMONIZER && schemaRoot) {
-            this.data.set(this.mapFieldIdsToNames(
-              logs as ConnectorRunPatientLogDTO[], schemaRoot
-            ));
-          } else {
-            this.data.set(logs);
-          }
-        }),
+        tap((logs) => this.data.set(logs)),
         finalize(() => {
           this.loading = false;
           this.dataSource.data = this.data();
@@ -252,7 +189,7 @@ export class RunConnectorLogComponent implements OnInit, AfterViewInit {
     this.dataSource.filterPredicate = (data: any): boolean => {
       if (selected.length > 0 && key) {
         const match = selected.some(
-          f => data[key] && data[key].includes(f)
+          f => data[key] === f
         );
         if (!match) return false;
       }

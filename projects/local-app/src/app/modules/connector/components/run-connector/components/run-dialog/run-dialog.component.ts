@@ -1,4 +1,5 @@
-import { Component, computed, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, DestroyRef, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   MAT_DIALOG_DATA,
   MatDialogActions,
@@ -8,6 +9,8 @@ import {
 } from "@angular/material/dialog";
 import { ConnectorDTO, ConnectorInputConfigDTO } from "../../../../dto/connector";
 import {ConnectorRunService} from "../../../../services/run.service";
+import {ConnectorService} from "../../../../services/connector-crud.service";
+import {configToConnectorDTO, connectorDTOToConfig} from "../../../../models/connector-config";
 import {MatDivider} from '@angular/material/divider';
 import {FormsModule} from '@angular/forms';
 import {MatCheckbox} from '@angular/material/checkbox';
@@ -15,7 +18,7 @@ import {RunNewFileComponent} from '../run-new-file/run-new-file.component';
 import {MatButton} from '@angular/material/button';
 import {TranslatePipe} from '@ngx-translate/core';
 import {setMissingFileInfo} from '@shared-lib/utils';
-import {take} from 'rxjs';
+import {catchError, map, Observable, of, switchMap, take, throwError} from 'rxjs';
 import {ConnectorUploadService} from '../../../../services/connector-upload.service';
 import {FileParsingSettingsDTO} from '../../../../dto/upload-info';
 import {CohortDetailDto} from '@local-app/cohort/models';
@@ -58,10 +61,13 @@ export class ConnectorRunDialogComponent implements OnInit {
   connector = signal<ConnectorDTO>({} as ConnectorDTO);
   cohort = signal<CohortDetailDto>({} as CohortDetailDto);
   networkAccess = signal<NetworkAccess>(NO_NETWORK_ACCESS);
+  readonly deleteAfterImport = signal(false);
 
   private readonly router = inject(Router);
   private readonly uploadService = inject(ConnectorUploadService);
   private readonly connectorRunService = inject(ConnectorRunService);
+  private readonly connectorService = inject(ConnectorService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly networkAccessService = inject(ConnectorNetworkAccessService);
 
   public readonly dialogRef = inject(MatDialogRef<ConnectorRunDialogComponent, boolean>);
@@ -74,8 +80,22 @@ export class ConnectorRunDialogComponent implements OnInit {
     )
   );
 
+  readonly connectorLoaded = computed(() => this.connector().id !== undefined);
+
+  private readonly fileInputConfig = computed(() => {
+    const inputConfig = this.connector().inputConfig;
+    return inputConfig && isFileUploadSettings(inputConfig) ? inputConfig : undefined;
+  });
+
+  readonly isFileConnector = computed(() => this.fileInputConfig() !== undefined);
+
+  /** An absent value means off, as in the backend (FileUploadSettingsDTO), not the wizard's default. */
+  private readonly savedDeleteAfterImport = computed(
+    () => this.fileInputConfig()?.deleteUnneededFileAfterSuccess === true
+  );
+
   readonly hasUnmappedRequiredFields = computed(
-    () => this.unmappedRequiredFields().length > 0
+    () => this.connectorLoaded() && this.unmappedRequiredFields().length > 0
   );
 
   fileExist = signal<boolean>(false);
@@ -89,20 +109,12 @@ export class ConnectorRunDialogComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.connector.set(this.data.connector);
-
     this.cohort.set(withUniquePatientIdNode(this.data.cohort));
     this.networkAccessService.load(this.data.connector)
       .pipe(take(1))
       .subscribe(access => this.networkAccess.set(access));
 
-    const inputConfig = this.connector().inputConfig;
-    if (inputConfig && isFileUploadSettings(inputConfig)) {
-      this.fileExist.set(false);
-      this.loadFileDetail();
-    } else {
-      this.fileExist.set(true);
-    }
+    this.loadConnector();
   }
 
   onDeleteExistingChanged(checked: boolean) {
@@ -130,7 +142,21 @@ export class ConnectorRunDialogComponent implements OnInit {
       return;
     }
     this.runInProgress.set(true);
-    this.connectorRunService.runConnector(this.connector().id!, this.deleteExistingPatients(), this.dryRun())
+    const connectorId = this.connector().id!;
+    const saveSetting$: Observable<ConnectorDTO | null> = this.deleteAfterImport() === this.savedDeleteAfterImport()
+      ? of(null)
+      : this.saveDeleteAfterImport(connectorId, this.deleteAfterImport());
+    saveSetting$
+      .pipe(
+        switchMap(() => this.connectorRunService
+          .runConnector(connectorId, this.deleteExistingPatients(), this.dryRun())
+          .pipe(catchError(err => {
+            // Whatever refused the start, only the backend knows whether the source file is still there.
+            this.loadConnector();
+            return throwError(() => err);
+          }))),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: () => {
           this.dialogRef.close(true)
@@ -178,46 +204,92 @@ export class ConnectorRunDialogComponent implements OnInit {
   }
 
 
+  /**
+   * The backend replaces the whole connector on PATCH and checks its version, and an upload in this dialog
+   * has changed both the version and the file since the connector was loaded. So the latest connector is
+   * fetched and sent back in full with only the setting changed.
+   */
+  private saveDeleteAfterImport(connectorId: number, value: boolean): Observable<ConnectorDTO> {
+    return this.connectorService.get(connectorId).pipe(
+      map(connectorDTOToConfig),
+      switchMap(latest => this.connectorService.patch(configToConnectorDTO({
+        ...latest,
+        inputConfig: {...latest.inputConfig, deleteUnneededFileAfterSuccess: value} as ConnectorInputConfigDTO,
+      }))),
+    );
+  }
+
+  /** The page that opened the dialog may hold a connector from before the last run, so ask the backend. */
+  private loadConnector(): void {
+    this.connectorService.get(this.data.connector.id)
+      .pipe(map(connectorDTOToConfig), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: connector => this.applyConnector(connector),
+        error: () => {
+          if (!this.connectorLoaded()) {
+            this.dialogRef.close();
+          }
+        },
+      });
+  }
+
+  private applyConnector(connector: ConnectorDTO): void {
+    this.connector.set(connector);
+    this.deleteAfterImport.set(this.savedDeleteAfterImport());
+    if (this.isFileConnector()) {
+      this.fileExist.set(false);
+      this.loadFileDetail();
+    } else {
+      this.fileExist.set(true);
+    }
+  }
+
+  /** Setting `inputConfig.fileExists` is what makes the run-new-file component ask for a new file. */
+  private markSourceFileMissing(): void {
+    const current = this.connector();
+    this.fileExist.set(false);
+    this.connector.set({
+      ...setMissingFileInfo(current),
+      inputConfig: {...current.inputConfig, fileExists: false} as ConnectorInputConfigDTO,
+    });
+  }
+
   private loadFileDetail(): void {
-    const inputConfig = this.connector().inputConfig;
-    if (!inputConfig || !isFileUploadSettings(inputConfig)) {
+    const inputConfig = this.fileInputConfig();
+    if (!inputConfig) {
       return;
     }
     const fileId = inputConfig.fileId;
 
     if (!fileId) {
-      this.connector.set(setMissingFileInfo(this.connector()));
+      this.markSourceFileMissing();
       return;
     }
 
     const wasReportedPresent = inputConfig.fileExists === true;
     this.uploadService
       .getFileDetail(this.connector().cohortId!, fileId)
-      .pipe(take(1))
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (fileInfoDetail) => {
           this.fileSettings.set(fileInfoDetail.uploadSettings);
           if (!wasReportedPresent) {
             return;
           }
-          const fileInfo = connectorFilesDetailToFileInfo(fileInfoDetail);
-          if (fileInfo) {
-            this.connector().fileInfo = {
-              ...this.connector().fileInfo,
-              ...fileInfo,
-            };
-            this.fileExist.set(true);
-          } else {
-            this.connector.set(
-              setMissingFileInfo(this.connector())
-            );
+          if (fileInfoDetail.fileExists === false) {
+            this.markSourceFileMissing();
+            return;
           }
+          const fileInfo = connectorFilesDetailToFileInfo(fileInfoDetail);
+          this.connector.update(current => ({
+            ...current,
+            fileInfo: {...current.fileInfo, ...fileInfo},
+          }));
+          this.fileExist.set(true);
         },
-        error: (_err: any) => {
+        error: () => {
           if (wasReportedPresent) {
-            this.connector.set(
-              setMissingFileInfo(this.connector())
-            );
+            this.markSourceFileMissing();
           }
         }
       });

@@ -1,0 +1,81 @@
+@if (groupsResource.error(); as error) {
+  <lib-error-card [errorObject]="error" [warningButtonText]="'BUTTON.RETRY' | translate"
+                  (warningClicked)="groupsResource.reload()"/>
+} @else {
+  @if (groupsResource.isLoading()) {
+    <lib-skeleton-loader
+      variant="table"
+      density="compact"
+      [showHeader]="false"
+      [tableCols]="displayedColumns.length"
+      [tableRows]="pageSize()"/>
+  }
+  <!-- The table stays mounted while loading: it holds the sort state. -->
+  <div class="group-table" [hidden]="groupsResource.isLoading()">
+    <mat-paginator [length]="groupsResource.value()?.totalCount ?? 0"
+                   [pageIndex]="pageIndex()"
+                   [pageSize]="pageSize()"
+                   [pageSizeOptions]="pageSizeOptions"
+                   (page)="onPageChange($event)"
+                   aria-label="Select page of patient error groups"/>
+
+    <table mat-table [dataSource]="rows()" matSort matSortActive="affectedPatients" matSortDirection="desc"
+           matSortDisableClear (matSortChange)="onSortChange($event)">
+
+      <ng-container matColumnDef="schemaNode">
+        <th mat-header-cell *matHeaderCellDef>{{ 'PATIENT_ERRORS.SCHEMA_NODE' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.node) {
+            <button type="button" class="node-link" (click)="$event.stopPropagation(); openNode(row.node)" (keydown.enter)="$event.stopPropagation()" (keydown.space)="$event.stopPropagation()">{{ row.node.name }}</button>
+          } @else if (row.group.schemaNodeId) {
+            #{{ row.group.schemaNodeId }}
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="sourceColumns">
+        <th mat-header-cell *matHeaderCellDef>{{ 'PATIENT_ERRORS.SOURCE_COLUMNS' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.group.sourceColumns.join(', ') }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="givenValue">
+        <th mat-header-cell *matHeaderCellDef>{{ 'PATIENT_ERRORS.GIVEN_VALUE' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.group.givenValue === '') {
+            <span class="muted">{{ 'PATIENT_ERRORS.EMPTY_VALUE' | translate }}</span>
+          } @else if (row.group.givenValue) {
+            {{ row.group.givenValue }}
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="expected">
+        <th mat-header-cell *matHeaderCellDef>{{ 'PATIENT_ERRORS.EXPECTED_VALUE' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.expected; as expected) {
+            {{ expected.key | translate: expected.params }}
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="message">
+        <th mat-header-cell *matHeaderCellDef>{{ 'GRID.MESSAGE' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.group.message }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="affectedPatients">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'PATIENT_ERRORS.AFFECTED_PATIENTS' | translate }}</th>
+        <td mat-cell *matCellDef="let row">{{ row.group.affectedPatients }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="group-row"
+          tabindex="0" (click)="openGroup(row)" (keydown.enter)="openGroup(row)"
+          (keydown.space)="$event.preventDefault(); openGroup(row)"></tr>
+
+      <tr class="no-data-row" *matNoDataRow>
+        <td [attr.colspan]="displayedColumns.length">{{ 'GRID.NO_DATA_FOUND' | translate }}</td>
+      </tr>
+    </table>
+  </div>
+}

@@ -1,11 +1,12 @@
 import {inject, Injectable} from '@angular/core';
 import {ApiService} from '@shared-lib/services/api.service';
-import {catchError, map, Observable, of} from 'rxjs';
+import {catchError, map, Observable, of, throwError} from 'rxjs';
 import {environment} from '@local-app/env/environment';
 import {HttpParams} from "@angular/common/http";
 import {ConnectorRunDTO} from "../dto/run";
 import {ConnectorRunLogRowDTO, ConnectorRunPatientLogDTO, RunErrorLogListResponseDTO} from "../dto/log";
-import {RunLogsType} from "../enum/run-logs";
+import {PatientErrorGroupDTO} from "../dto/patient-error";
+import {LogPage} from "../../logs/dto/page";
 import {ApiErrorSnackbarService} from "@shared-lib/services/api-error-snackbar.service";
 import {TranslateService} from '@ngx-translate/core';
 import {isAttributeNode, SchemaNodeNestedDto, SchemaRootNodeDto} from '@local-app/cohort/dto/schema';
@@ -72,12 +73,10 @@ export class ConnectorRunService {
   }
 
 
-  getRunErrorLogs(runId: number, logsType: RunLogsType = RunLogsType.RUN_ERROR): Observable<ConnectorRunPatientLogDTO[]> {
-    const isHarmonizer = logsType === RunLogsType.HARMONIZER;
-
+  getRunErrorLogs(runId: number): Observable<ConnectorRunPatientLogDTO[]> {
     const params = new HttpParams({
       fromObject: {
-        patient: isHarmonizer ? 'yes' : 'no',
+        patient: 'no',
       }
     });
 
@@ -92,6 +91,40 @@ export class ConnectorRunService {
             })
           );
           return of([]);
+        })
+      );
+  }
+
+  getPatientErrorGroups(runId: number, page: number, size: number, direction: 'ASC' | 'DESC'): Observable<LogPage<PatientErrorGroupDTO>> {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('size', size)
+      .set('direction', direction);
+
+    return this.apiService.get<LogPage<PatientErrorGroupDTO>>(`${this.getBaseUrl()}/${runId}/patient-error-groups`, params)
+      .pipe(
+        catchError(err => {
+          this.errorSnackbarService.showSnackBar(err,
+            this.translate.instant('ERROR.FAILED_TO_FETCH', {name: this.translate.instant('GRID.ERROR_LOGS').toLowerCase()}));
+          return throwError(() => err);
+        })
+      );
+  }
+
+  getPatientErrorGroupErrors(runId: number, groupId: number, page: number, size: number, patient?: string): Observable<LogPage<ConnectorRunPatientLogDTO>> {
+    let params = new HttpParams()
+      .set('page', page)
+      .set('size', size);
+    if (patient) {
+      params = params.set('patient', patient);
+    }
+
+    return this.apiService.get<LogPage<ConnectorRunPatientLogDTO>>(`${this.getBaseUrl()}/${runId}/patient-error-groups/${groupId}/errors`, params)
+      .pipe(
+        catchError(err => {
+          this.errorSnackbarService.showSnackBar(err,
+            this.translate.instant('ERROR.FAILED_TO_FETCH', {name: this.translate.instant('GRID.ERROR_LOGS').toLowerCase()}));
+          return throwError(() => err);
         })
       );
   }

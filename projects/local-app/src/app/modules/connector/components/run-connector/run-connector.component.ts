@@ -12,9 +12,11 @@ import {MatTooltip} from '@angular/material/tooltip';
 import {MatProgressBar} from '@angular/material/progress-bar';
 import {RunConnectorChangeLogComponent} from './components/run-change-log/run-change-log.component';
 import {RunConnectorLogComponent} from './components/run-log/run-log.component';
+import {PatientErrorGroupsComponent} from './components/patient-error-groups/patient-error-groups.component';
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {KvComponent} from "@shared-lib/components/kv/kv.component";
-import {StatusBadeType, StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
+import {StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
+import {runStatusBadge} from "../../helper/run-status-helper";
 import {TimeBadgeComponent} from "@shared-lib/components/time-badge/time-badge.component";
 import {ConnectorRunStep, ImportStatusEnum} from "../../dto/connector.enum";
 import {HeaderComponent} from "@shared-lib/components/header/header.component";
@@ -36,7 +38,7 @@ type RouteData = Data & { breadcrumb: string | any, run: ConnectorRunDTO, connec
   templateUrl: './run-connector.component.html',
   styleUrl: './run-connector.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatTabGroup, MatTab, MatTabLabel, MatTooltip, MatTabContent, RunConnectorChangeLogComponent, RunConnectorLogComponent, TranslatePipe, KvComponent, StatusBadgeComponent, TimeBadgeComponent, HeaderComponent, PageWrapperComponent, BtnComponent, MatProgressBar, BadgeComponent, ErrorCardComponent, SkeletonLoaderComponent]
+  imports: [MatCard, MatCardHeader, MatCardTitle, MatCardContent, MatTabGroup, MatTab, MatTabLabel, MatTooltip, MatTabContent, RunConnectorChangeLogComponent, RunConnectorLogComponent, PatientErrorGroupsComponent, TranslatePipe, KvComponent, StatusBadgeComponent, TimeBadgeComponent, HeaderComponent, PageWrapperComponent, BtnComponent, MatProgressBar, BadgeComponent, ErrorCardComponent, SkeletonLoaderComponent]
 })
 export class RunConnectorViewComponent implements OnInit, OnDestroy {
   private static readonly REFRESH_PERIOD = 5000;
@@ -194,16 +196,7 @@ export class RunConnectorViewComponent implements OnInit, OnDestroy {
       && this.run.status !== ImportStatusEnum.ERROR;
   }
 
-  public convertStatus(status?: ImportStatusEnum): StatusBadeType {
-    if (!status) {
-      return "INIT";
-    }
-    if (status.toUpperCase() === "ERROR") return 'FAILED';
-    if (status.toUpperCase() === "FINISHED") return 'SUCCESS';
-    return "RUNNING";
-
-  }
-
+  protected readonly runStatusBadge = runStatusBadge;
   protected readonly RunLogsType = RunLogsType;
   protected readonly ImportStatusEnum = ImportStatusEnum;
   protected readonly ConnectorRunStep = ConnectorRunStep;

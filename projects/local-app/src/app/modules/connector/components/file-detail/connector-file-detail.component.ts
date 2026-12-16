@@ -23,8 +23,9 @@ import {
 import {HeaderComponent} from "@shared-lib/components/header/header.component";
 import {PageWrapperComponent} from "@shared-lib/components/page-wrapper/page-wrapper.component";
 import {BtnComponent} from "@shared-lib/components/btn/btn.component";
-import {StatusBadeType, StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
-import {ImportStatusEnum} from "../../dto/connector.enum";
+import {StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
+import {runStatusBadge} from "../../helper/run-status-helper";
+import {TranslatePipe} from '@ngx-translate/core';
 import {EmptyStateComponent} from "@shared-lib/modules/app-execution/components/empty-state/empty-state.component";
 import {ImportActions} from '../../store/import/import.actions';
 import {selectCohortImports} from '../../store/import/import.selectors';
@@ -50,6 +51,7 @@ import {ImportActivityChipComponent} from '../import/import-activity-chip/import
     EmptyStateComponent,
     ImportActivityChipComponent,
     DecimalPipe,
+    TranslatePipe,
     RouterLink
   ]
 })
@@ -171,14 +173,7 @@ export class ConnectorFileDetailComponent implements OnInit {
     });
   }
 
-  public convertStatus(status?: ImportStatusEnum): StatusBadeType {
-    if (!status) {
-      return 'INIT';
-    }
-    if (status.toUpperCase() === 'ERROR') return 'FAILED';
-    if (status.toUpperCase() === 'FINISHED') return 'SUCCESS';
-    return 'RUNNING';
-  }
+  protected readonly runStatusBadge = runStatusBadge;
 
   private toSheetView(sheetInfo: ConnectorFileUploadInfoDTO, index: number): ConnectorFileSheetView {
     const rows = this.parseSheetRows(sheetInfo.json);

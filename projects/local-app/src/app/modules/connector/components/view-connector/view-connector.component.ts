@@ -1,11 +1,13 @@
-import {Component, computed, inject, input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, signal} from '@angular/core';
+import {Component, computed, DestroyRef, inject, input, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy, signal} from '@angular/core';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {CohortResource} from '@local-app/cohort/services/cohort-route-resources';
 import {ActivatedRoute, Data, Router} from "@angular/router";
 import {ConnectorService} from "../../services/connector-crud.service";
-import {configToConnectorDTO} from "../../models/connector-config";
+import {configToConnectorDTO, connectorDTOToConfig} from "../../models/connector-config";
 import {ConnectorDTO, ConnectorTriggerTypeEnum} from "../../dto/connector";
 import {ConnectorRunService} from "../../services/run.service";
 import {ConnectorRunDTO} from "../../dto/run";
+import {ImportStatusEnum} from "../../dto/connector.enum";
 import {
   MatCell,
   MatCellDef,
@@ -24,7 +26,7 @@ import {ConnectorRunDialogComponent} from "../run-connector/components/run-dialo
 import {MatDialog} from "@angular/material/dialog";
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {ConfirmDialogComponent} from '@shared-lib/components/confirm-dialog/confirm-dialog.component';
-import {interval, Subscription} from 'rxjs';
+import {interval, map, Subscription} from 'rxjs';
 import {MatButton, MatIconButton} from '@angular/material/button';
 import {MatTooltip} from '@angular/material/tooltip';
 import {MatMenu, MatMenuItem} from '@angular/material/menu';
@@ -38,7 +40,8 @@ import {
   ConnectorJsonEditorDialogComponent,
   EditConnectorJsonEditorData
 } from "../manage-connector/components/connector-json-editor-dialog/connector-json-editor-dialog.component";
-import {StatusBadeType, StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
+import {StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
+import {runStatusBadge} from "../../helper/run-status-helper";
 import {TimeBadgeComponent} from "@shared-lib/components/time-badge/time-badge.component";
 import {HeaderComponent} from "@shared-lib/components/header/header.component";
 import {PageWrapperComponent} from "@shared-lib/components/page-wrapper/page-wrapper.component";
@@ -90,6 +93,7 @@ export class ViewConnectorComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private activatedRoute = inject(ActivatedRoute);
+  private destroyRef = inject(DestroyRef);
   private connectorService = inject(ConnectorService);
   private translateService = inject(TranslateService);
   private connectorRunService = inject(ConnectorRunService);
@@ -260,7 +264,21 @@ export class ViewConnectorComponent implements OnInit, OnDestroy {
 
     dialogRef.afterClosed().subscribe(() => {
       this.loadRuns();
+      this.reloadConnector();
     });
+  }
+
+  /** The dialog may have replaced the file or deleted it after the run, and a later save of this page sends its copy back. */
+  private reloadConnector(): void {
+    const connectorId = this.connector?.id;
+    if (!connectorId) return;
+
+    this.connectorService.get(connectorId)
+      .pipe(map(connectorDTOToConfig), takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: connector => this.connector = connector,
+        error: () => { /* ConnectorService.get has shown the error; the page keeps its current copy. */ },
+      });
   }
 
   asJSON(): void {
@@ -364,10 +382,6 @@ export class ViewConnectorComponent implements OnInit, OnDestroy {
     return normalized !== 'FINISHED' && normalized !== 'ERROR';
   }
 
-  public convertStatus(status: string): StatusBadeType {
-    if (status.toUpperCase() === "ERROR") return 'FAILED';
-    if (status.toUpperCase() === "FINISHED") return 'SUCCESS';
-    return "RUNNING";
-
-  }
+  protected readonly runStatusBadge = runStatusBadge;
+  protected readonly ImportStatusEnum = ImportStatusEnum;
 }

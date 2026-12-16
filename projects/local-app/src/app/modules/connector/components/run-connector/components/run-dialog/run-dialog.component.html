@@ -1,5 +1,5 @@
 <h2 mat-dialog-title class="run-mode-title">{{ 'DIALOG.RUN_CONNECTOR.TITLE' | translate:{ connectorName:
-  connector().name } }}</h2>
+  data.connector.name } }}</h2>
 <mat-divider />
 <mat-dialog-content>
   <lib-network-access-warning [access]="networkAccess()">
@@ -22,14 +22,21 @@
       <span>{{ 'DIALOG.RUN_CONNECTOR.RUN_IN_DRY_MODE_DESC' | translate }}</span>
     </div>
   </mat-checkbox>
+  @if (dryRun()) {
+    <p class="run-mode-hint">{{ 'DIALOG.RUN_CONNECTOR.DRY_RUN_KEEPS_FILE' | translate }}</p>
+  }
 
   <mat-divider />
-  <app-run-new-file
-      [config]="connector()"
-      [fileSettings]="fileSettings()"
-      (uploadStateChange)="handleUploadState($event)"
-      (uploadSuccess)="handleUploadSuccess($event)"
-  />
+  @if (connectorLoaded()) {
+    <app-run-new-file
+        [config]="connector()"
+        [fileSettings]="fileSettings()"
+        [showDeleteAfterImport]="isFileConnector()"
+        [(deleteAfterImport)]="deleteAfterImport"
+        (uploadStateChange)="handleUploadState($event)"
+        (uploadSuccess)="handleUploadSuccess($event)"
+    />
+  }
 
   @if (hasUnmappedRequiredFields()) {
   <mat-card>

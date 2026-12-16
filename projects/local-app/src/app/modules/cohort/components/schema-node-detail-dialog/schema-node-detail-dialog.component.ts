@@ -2,11 +2,25 @@ import {Component, computed, inject, ChangeDetectionStrategy} from '@angular/cor
 import {
   CloseableDialogTitleComponent
 } from "@shared-lib/components/closeable-dialog-title/closeable-dialog-title.component";
-import {MAT_DIALOG_DATA, MatDialogContent, MatDialogRef} from "@angular/material/dialog";
+import {MAT_DIALOG_DATA, MatDialog, MatDialogContent, MatDialogRef} from "@angular/material/dialog";
 import {
   SchemaNodeDetailComponent,
   SchemaNodeDetailData
 } from "@local-app/cohort/components/schema-node-detail/schema-node-detail.component";
+
+export function openSchemaNodeDetailDialog(
+  dialog: MatDialog,
+  node: SchemaNodeDetailData,
+): MatDialogRef<SchemaNodeDetailDialogComponent> {
+  return dialog.open(SchemaNodeDetailDialogComponent, {
+    data: node,
+    height: '80vh',
+    width: '90vw',
+    maxWidth: '100vw',
+    maxHeight: '100vh',
+    autoFocus: false,
+  });
+}
 
 @Component({
   selector: 'app-schema-node-detail-dialog',

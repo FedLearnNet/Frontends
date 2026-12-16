@@ -6,6 +6,7 @@ import {
   ElementRef,
   inject,
   input,
+  model,
   output,
   signal,
   viewChild,
@@ -22,6 +23,7 @@ import {
 import {MatDialog, MatDialogRef} from "@angular/material/dialog";
 import {TranslatePipe, TranslateService} from '@ngx-translate/core';
 import {MatCheckbox} from '@angular/material/checkbox';
+import {MatSlideToggle} from '@angular/material/slide-toggle';
 import {FormsModule} from '@angular/forms';
 import {MatButton} from '@angular/material/button';
 import {MatTooltip} from '@angular/material/tooltip';
@@ -41,7 +43,7 @@ import {FileUploadSettings} from "../../../../models/input-config";
   templateUrl: './run-new-file.component.html',
   styleUrl: './run-new-file.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatCheckbox, FormsModule, MatButton, MatTooltip, MatIcon, TranslatePipe, FileImportComponent]
+  imports: [MatCheckbox, MatSlideToggle, FormsModule, MatButton, MatTooltip, MatIcon, TranslatePipe, FileImportComponent]
 })
 export class RunNewFileComponent {
   private readonly snackBar = inject(MatSnackBar);
@@ -51,6 +53,9 @@ export class RunNewFileComponent {
   readonly config = input<ConnectorDTO>({} as ConnectorDTO);
   readonly availableFiles = input<ConnectorFilesDTO[]>([]);
   readonly fileSettings = input<FileParsingSettingsDTO | undefined>(undefined);
+  /** Only the run dialog offers the setting; the wizard's file step has its own in the upload dialog. */
+  readonly showDeleteAfterImport = input(false);
+  readonly deleteAfterImport = model(false);
   readonly isToolBased = computed(() => {
     const config = this.config();
     const inputConfig = config?.inputConfig;
