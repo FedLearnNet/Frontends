@@ -61,7 +61,7 @@ export class CreateFederatedExperimentComponent {
 
   readonly data = inject<FederatedExperimentData>(MAT_DIALOG_DATA);
   readonly trainableApps = this.wths.containsTrainableApps(this.data.workflow);
-  readonly hasFlowerApp = this.wths.containsFlowerApp(this.data.workflow) > 0;
+  readonly hasFlowerApp = this.wths.containsFlowerApp(this.data.workflow);
   readonly project = this.data.project;
 
   readonly platformAggregatorSupported = signal(false);
@@ -77,9 +77,7 @@ export class CreateFederatedExperimentComponent {
     description: new FormControl<string>('', [Validators.required]),
     acceptProcess: new FormControl<boolean>(false, [Validators.requiredTrue]),
     modelNeedToBePublic: new FormControl<boolean>(false, [Validators.required]),
-    // Flower's aggregator (Tool/SuperLink bundle) needs its Fleet API port reachable by clinics'
-    // SuperNodes; only the platform is set up to expose a port like that, so default/lock this
-    // choice to the platform.
+    // a Flower tool needs the platform as aggregator
     platformIsCoordinator: new FormControl<boolean>(this.hasFlowerApp, {nonNullable: true}),
     // an external database fixes the client
     queryResponseId: new FormControl<number | null>(null, this.tre && !this.project?.treSource ? [Validators.required] : []),

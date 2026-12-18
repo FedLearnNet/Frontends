@@ -41,9 +41,7 @@
   }
   @if (aggregatorChoiceBlocked) {
     <lib-error-card>
-      This workflow contains a Flower-based tool, which requires the platform to act as the
-      aggregator. This platform deployment does not support that, so this workflow cannot be
-      run as a federated experiment here.
+      {{ 'DIALOG.CREATE_EXPERIMENT.FLOWER_PLATFORM_AGGREGATOR_DISABLED' | translate }}
     </lib-error-card>
   }
 
@@ -87,8 +85,7 @@
         <p>{{ 'DIALOG.CREATE_EXPERIMENT.AGGREGATOR_LOCATION_LABEL' | translate }}</p>
         @if (hasFlowerApp) {
           <lib-hint-card>
-            This workflow contains a Flower-based tool, so the platform must be the aggregator -
-            a random clinic cannot host it.
+            {{ 'DIALOG.CREATE_EXPERIMENT.FLOWER_NEEDS_PLATFORM_AGGREGATOR' | translate }}
           </lib-hint-card>
         }
         <mat-radio-group formControlName="platformIsCoordinator">

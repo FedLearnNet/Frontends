@@ -1069,7 +1069,9 @@
       "TRE_NO_CLIENT": "No client answered the query",
       "AGGREGATOR_LOCATION_LABEL": "Where should the aggregator run?",
       "AGGREGATOR_LOCATION_RANDOM_CLINIC": "A random participating clinic",
-      "AGGREGATOR_LOCATION_PLATFORM": "The FL-Net Platform"
+      "AGGREGATOR_LOCATION_PLATFORM": "The FL-Net Platform",
+      "FLOWER_NEEDS_PLATFORM_AGGREGATOR": "This workflow contains a Flower tool, so the platform must be the aggregator - a random clinic cannot host it.",
+      "FLOWER_PLATFORM_AGGREGATOR_DISABLED": "This workflow contains a Flower tool, which requires the platform to be the aggregator. This platform does not allow that, so the workflow cannot run as a federated experiment here."
     },
     "START_NEW_SCHEMA": {
       "TITLE": "Start New Schema"

@@ -22,17 +22,7 @@ export class WorkflowTrainingHelperService {
       .length;
   }
 
-  containsFlowerApp(workflow: WorkflowDTO | null | undefined): number {
-    if (!workflow) {
-      return 0;
-    }
-    const nodes = workflow.nodes;
-    if (nodes.length === 0) {
-      return 0;
-    }
-    return nodes.filter(n => n.appDetail !== undefined)
-      .map(node => node.appDetail)
-      .filter(app => app?.communicationEngine === CommunicationEngine.FLOWER)
-      .length;
+  containsFlowerApp(workflow: WorkflowDTO | null | undefined): boolean {
+    return !!workflow?.nodes.some(node => node.appDetail?.communicationEngine === CommunicationEngine.FLOWER);
   }
 }
