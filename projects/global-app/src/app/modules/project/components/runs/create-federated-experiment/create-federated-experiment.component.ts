@@ -61,6 +61,7 @@ export class CreateFederatedExperimentComponent {
 
   readonly data = inject<FederatedExperimentData>(MAT_DIALOG_DATA);
   readonly trainableApps = this.wths.containsTrainableApps(this.data.workflow);
+  readonly hasFlowerApp = this.wths.containsFlowerApp(this.data.workflow);
   readonly project = this.data.project;
 
   readonly platformAggregatorSupported = signal(false);
@@ -76,7 +77,8 @@ export class CreateFederatedExperimentComponent {
     description: new FormControl<string>('', [Validators.required]),
     acceptProcess: new FormControl<boolean>(false, [Validators.requiredTrue]),
     modelNeedToBePublic: new FormControl<boolean>(false, [Validators.required]),
-    platformIsCoordinator: new FormControl<boolean>(false, {nonNullable: true}),
+    // a Flower tool needs the platform as aggregator
+    platformIsCoordinator: new FormControl<boolean>(this.hasFlowerApp, {nonNullable: true}),
     // an external database fixes the client
     queryResponseId: new FormControl<number | null>(null, this.tre && !this.project?.treSource ? [Validators.required] : []),
   });
@@ -114,6 +116,10 @@ export class CreateFederatedExperimentComponent {
   isValidProject(): boolean {
     return this.hasProject && this.hasProjectName &&
       this.hasProjectDescription && this.hasEnoughSelectedData && this.hasQueryId && !this.treErrors.length;
+  }
+
+  get aggregatorChoiceBlocked(): boolean {
+    return this.hasFlowerApp && !this.platformAggregatorSupported();
   }
 
   onSubmit(): void {

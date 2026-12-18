@@ -1,6 +1,6 @@
 import {Injectable} from "@angular/core";
 import {WorkflowDTO} from "@shared-lib/modules/workflow/dto/workflow.dto";
-import {FederatedAppType} from "@shared-lib/modules/store/dto/enum";
+import {CommunicationEngine, FederatedAppType} from "@shared-lib/modules/store/dto/enum";
 
 
 @Injectable({
@@ -20,5 +20,9 @@ export class WorkflowTrainingHelperService {
       .map(node => node.appDetail)
       .filter(app => app?.type === FederatedAppType.ANALYSIS)
       .length;
+  }
+
+  containsFlowerApp(workflow: WorkflowDTO | null | undefined): boolean {
+    return !!workflow?.nodes.some(node => node.appDetail?.communicationEngine === CommunicationEngine.FLOWER);
   }
 }

@@ -39,6 +39,11 @@
       You need to select a federated query
     </lib-error-card>
   }
+  @if (aggregatorChoiceBlocked) {
+    <lib-error-card>
+      {{ 'DIALOG.CREATE_EXPERIMENT.FLOWER_PLATFORM_AGGREGATOR_DISABLED' | translate }}
+    </lib-error-card>
+  }
 
   <p>
     {{ 'DIALOG.CREATE_EXPERIMENT.MESSAGE_LINE_FEDERATED_1' | translate }}
@@ -78,8 +83,13 @@
     } @else if (platformAggregatorSupported()) {
       <div class="aggregator-location">
         <p>{{ 'DIALOG.CREATE_EXPERIMENT.AGGREGATOR_LOCATION_LABEL' | translate }}</p>
+        @if (hasFlowerApp) {
+          <lib-hint-card>
+            {{ 'DIALOG.CREATE_EXPERIMENT.FLOWER_NEEDS_PLATFORM_AGGREGATOR' | translate }}
+          </lib-hint-card>
+        }
         <mat-radio-group formControlName="platformIsCoordinator">
-          <mat-radio-button [value]="false">
+          <mat-radio-button [value]="false" [disabled]="hasFlowerApp">
             {{ 'DIALOG.CREATE_EXPERIMENT.AGGREGATOR_LOCATION_RANDOM_CLINIC' | translate }}
           </mat-radio-button>
           <mat-radio-button [value]="true">
@@ -102,6 +112,6 @@
 
 <mat-dialog-actions class="margin-top-auto" align="end">
   <lib-btn type="CREATE"
-           [disabled]="newExperimentForm.invalid || !isValidProject()"
+           [disabled]="newExperimentForm.invalid || !isValidProject() || aggregatorChoiceBlocked"
            (clicked)="onSubmit()"/>
 </mat-dialog-actions>

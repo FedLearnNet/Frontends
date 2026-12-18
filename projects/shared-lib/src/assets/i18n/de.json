@@ -221,6 +221,10 @@
     "ACCEPT": "Das Annehmen dieser Anfrage führt diese Tools an deinem Standort aus."
   },
   "DIALOG": {
+    "CREATE_EXPERIMENT": {
+      "FLOWER_NEEDS_PLATFORM_AGGREGATOR": "Dieser Workflow enthält ein Flower-Tool, daher muss die Plattform der Aggregator sein - eine zufällige Klinik kann ihn nicht übernehmen.",
+      "FLOWER_PLATFORM_AGGREGATOR_DISABLED": "Dieser Workflow enthält ein Flower-Tool, das die Plattform als Aggregator benötigt. Diese Plattform erlaubt das nicht, daher kann der Workflow hier nicht als föderiertes Experiment laufen."
+    },
     "DELETE_COHORT_MEMBER": {
       "TITLE": "Kohortenmitglied löschen",
       "MESSAGE": "Möchtest du {{ name }} wirklich aus dieser Kohorte entfernen?"
