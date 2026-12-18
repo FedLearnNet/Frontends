@@ -107,6 +107,9 @@
               <mat-option [value]="AutoTrainingAccess.NONE">{{ 'NONE' | translate }}</mat-option>
               <mat-option [value]="AutoTrainingAccess.CERTIFIED_APPS">{{ 'CERTIFIED_APPS' | translate }}</mat-option>
             </mat-select>
+            @if (autoApprovesTraining(mode)) {
+              <mat-hint>{{ 'MODEL_CO_OWNERSHIP.AUTO_APPROVAL_HINT' | translate }}</mat-hint>
+            }
           </mat-form-field>
         }
         @if (permissionForm.getRawValue().permissions.treTrainingAccess === TrainingAccess.ENABLED) {

@@ -837,6 +837,11 @@
     "CONTENT_TYPE": "Content Type",
     "FILE_NAME": "File Name"
   },
+  "MODEL_CO_OWNERSHIP": {
+    "AUTO_APPROVAL_HINT": "Automatically approved trainings make your site a co-owner of the resulting model: saving this counts as your consent to store your site's information with the model.",
+    "HINT": "Accepting makes your site a co-owner of the resulting model. To identify the co-owners, information about your site is stored with the model, so your participation in this training is no longer anonymous.",
+    "CONSENT": "I agree that my site's information is stored with the model to identify it as a co-owner."
+  },
   "NETWORK_ACCESS_WARNING": {
     "TITLE": "Tools with network access",
     "INTERNET": "Needs internet access: {{ tools }}. These tools can reach external servers and send data outside this site.",

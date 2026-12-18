@@ -212,6 +212,11 @@
     "NO_MEMBERS_TITLE": "Noch keine Mitglieder",
     "NO_MEMBERS_SUBTITLE": "Füge einen lokalen Benutzer hinzu, um diese Kohorte zu verwalten."
   },
+  "MODEL_CO_OWNERSHIP": {
+    "AUTO_APPROVAL_HINT": "Automatisch genehmigte Trainings machen deinen Standort zum Miteigentümer des entstehenden Modells: Mit dem Speichern stimmst du zu, dass Informationen über deinen Standort mit dem Modell gespeichert werden.",
+    "HINT": "Mit der Annahme wird dein Standort Miteigentümer des entstehenden Modells. Um die Miteigentümer zu identifizieren, werden Informationen über deinen Standort mit dem Modell gespeichert. Deine Teilnahme an diesem Training ist damit nicht mehr anonym.",
+    "CONSENT": "Ich stimme zu, dass Informationen über meinen Standort mit dem Modell gespeichert werden, um ihn als Miteigentümer zu identifizieren."
+  },
   "NETWORK_ACCESS_WARNING": {
     "TITLE": "Tools mit Netzwerkzugriff",
     "INTERNET": "Benötigt Internetzugriff: {{ tools }}. Diese Tools können externe Server erreichen und Daten aus diesem Standort senden.",

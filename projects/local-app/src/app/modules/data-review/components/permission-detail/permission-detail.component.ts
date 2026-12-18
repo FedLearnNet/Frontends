@@ -298,6 +298,14 @@ export class PermissionDetailComponent implements OnInit {
   protected readonly AutoTrainingAccess = AutoTrainingAccess;
   protected readonly TrainingAccess = TrainingAccess;
   protected readonly trainingModes = ['federated', 'tre'] as const;
+
+  /**
+   * An automatic approval also consents, for this site, to being stored as a co-owner of the resulting model.
+   */
+  protected autoApprovesTraining(mode: typeof this.trainingModes[number]): boolean {
+    const access = this.permissionForm.getRawValue().permissions[`${mode}AutoTrainingAccess`];
+    return !!access && access !== AutoTrainingAccess.NONE;
+  }
   protected readonly AutoStatisticsAccess = AutoStatisticsAccess;
   protected readonly AutoMetricsAccess = AutoMetricsAccess;
 }
