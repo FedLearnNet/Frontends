@@ -108,7 +108,10 @@
     "RETRY": "Erneut versuchen",
     "STOP_IMPORT": "Import abbrechen",
     "CLOSE_KEEP_RUNNING": "Schließen, Import läuft weiter",
-    "CONTINUE_WITH_AI": "Mit KI fortfahren"
+    "CONTINUE_WITH_AI": "Mit KI fortfahren",
+    "VIEW": "Ansehen",
+    "SELECT": "Auswählen",
+    "VIEW_JSON": "JSON ansehen"
   },
   "PIVOT_TABLE": "Tabelle pivotieren",
   "PIVOT_VALUE_COLUMN": "Spalte mit Feldnamen",
@@ -196,7 +199,15 @@
     "AUTOMATIC_TRAINING_ACCESS": "Automatischer Trainings-Zugang",
     "AUTOMATIC_STATISTICS_ACCESS": "Automatischer Statistik-Zugang",
     "AUTOMATIC_METRICS_ACCESS": "Automatischer Metrik-Zugang",
-    "COLUMN_TO_OVERRIDE": "Vorhandene Spalte überschreiben"
+    "COLUMN_TO_OVERRIDE": "Vorhandene Spalte überschreiben",
+    "VERSIONS": "Versionen",
+    "RIGHTS": "Rechte",
+    "VERSION_ACTIONS": "Versionsaktionen",
+    "LATEST_CHANGES": "Letzte Änderungen",
+    "CURRENT": "Aktuell",
+    "PUBLISH_STATUS": "Veröffentlichungsstatus",
+    "SELECTED_MODEL": "Ausgewähltes Modell",
+    "CHANGELOG": "Änderungsprotokoll"
   },
   "COHORT_MEMBERS": {
     "TITLE": "Mitglieder",
@@ -211,6 +222,39 @@
     "MEMBER_DELETED": "Kohortenmitglied gelöscht",
     "NO_MEMBERS_TITLE": "Noch keine Mitglieder",
     "NO_MEMBERS_SUBTITLE": "Füge einen lokalen Benutzer hinzu, um diese Kohorte zu verwalten."
+  },
+  "STORE_CARD": {
+    "UPDATED_AT": "Zuletzt aktualisiert am",
+    "VERSION": "Neueste veröffentlichte Version"
+  },
+  "PUBLISH_STATUSES": {
+    "PUBLISHED": "Veröffentlicht",
+    "PRIVATE": "Privat",
+    "RESTRICTED": "Eingeschränkt"
+  },
+  "NO_VERSION": "Keine Version",
+  "MODEL_EDIT": {
+    "EDIT_MODEL": "Modell bearbeiten",
+    "NAME": "Name",
+    "SHORT_DESCRIPTION": "Kurzbeschreibung",
+    "LONG_DESCRIPTION": "Ausführliche Beschreibung",
+    "PUBLISH_STATUS": "Veröffentlichungsstatus"
+  },
+  "PIPELINE_START": {
+    "TITLE": "Neue Pipeline starten",
+    "MESSAGE": "Die Pipeline baut ein Image aus der neuesten Version und läuft im Hintergrund. Nach dem Start kann sie nicht gestoppt werden.",
+    "RUN_MODE": "Ausführungsmodus",
+    "MODEL_NAME": "Modellname",
+    "MODEL_NAME_HINT": "Name des trainierten Modells. Du kannst ihn und die Beschreibungen später auf der Modellseite ändern.",
+    "MODEL_NAME_READONLY_HINT": "Nur der Ersteller des Modells kann es umbenennen.",
+    "MODEL_NAME_REQUIRED": "Gib einen Namen mit höchstens 255 Zeichen ein.",
+    "START": "Pipeline starten",
+    "MODEL_DETAILS": "Modelldetails"
+  },
+  "MODEL_CO_OWNERSHIP": {
+    "AUTO_APPROVAL_HINT": "Automatisch genehmigte Trainings machen deinen Standort zum Miteigentümer des entstehenden Modells: Mit dem Speichern stimmst du zu, dass Informationen über deinen Standort mit dem Modell gespeichert werden.",
+    "HINT": "Mit der Annahme wird dein Standort Miteigentümer des entstehenden Modells. Um die Miteigentümer zu identifizieren, werden Informationen über deinen Standort mit dem Modell gespeichert. Deine Teilnahme an diesem Training ist damit nicht mehr anonym.",
+    "CONSENT": "Ich stimme zu, dass Informationen über meinen Standort mit dem Modell gespeichert werden, um ihn als Miteigentümer zu identifizieren."
   },
   "NETWORK_ACCESS_WARNING": {
     "TITLE": "Tools mit Netzwerkzugriff",

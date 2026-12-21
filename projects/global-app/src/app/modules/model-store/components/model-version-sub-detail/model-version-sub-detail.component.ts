@@ -9,6 +9,10 @@ import {ModelService} from "@global-app/model-store/services/model.service";
 import {InfoGridComponent} from "@shared-lib/components/info-grid/info-grid.component";
 import {InfoItemComponent} from "@shared-lib/components/info-item/info-item.component";
 import {QueryDetailCardComponent} from "@shared-lib/modules/query/query-detail-card/query-detail-card.component";
+import {RouterLink} from "@angular/router";
+import {MatButtonModule} from "@angular/material/button";
+import {MatIconModule} from "@angular/material/icon";
+import {TranslatePipe} from "@ngx-translate/core";
 
 @Component({
   selector: 'app-model-version-sub-detail',
@@ -20,6 +24,10 @@ import {QueryDetailCardComponent} from "@shared-lib/modules/query/query-detail-c
     InfoGridComponent,
     InfoItemComponent,
     QueryDetailCardComponent,
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+    TranslatePipe,
   ],
   templateUrl: './model-version-sub-detail.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -29,6 +37,8 @@ export class ModelVersionSubDetailComponent {
   private readonly modelService = inject(ModelService);
 
   modelSub = input.required<ModelSubDto>();
+  // off where the sub is already shown inside its model's page
+  showModelLink = input(true);
   protected readonly modelSubStatusToBadgeStatus = modelSubStatusToBadgeStatus;
   protected readonly pipelineStatusToBadgeStatus = pipelineStatusToBadgeStatus;
 

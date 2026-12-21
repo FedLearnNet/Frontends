@@ -22,7 +22,8 @@ export const TrainingReviewActions = createActionGroup({
       id: number;
       status: FederatedLearningRequestStatus;
       requestPatients?: PatientLearningDto[];
-      modelCanBePublic?: boolean
+      modelCanBePublic?: boolean;
+      coOwnershipConsent?: boolean
     }>(),
     'Update Status Success': props<{ id: number; updated: FederatedLearningRequestDto }>(),
     'Update Status Failure': props<{ id: number; error: any }>(),

@@ -53,12 +53,14 @@ export class TrainingService {
     id: number,
     status: FederatedLearningRequestStatus,
     requestPatients?: PatientLearningDto[],
-    modelCanBePublic?: boolean
+    modelCanBePublic?: boolean,
+    coOwnershipConsent?: boolean
   ): Observable<FederatedLearningRequestDto> {
     return this.apiService.put<FederatedLearningRequestDto>(`${this.getBaseUrl()}/${id}`, {
       status: status,
       requestPatients: requestPatients,
-      modelCanBePublic: modelCanBePublic
+      modelCanBePublic: modelCanBePublic,
+      coOwnershipConsent: coOwnershipConsent
     }).pipe(
       catchError((err) => this.errorSnackbarService.showSnackBar(err,
         this.translate.instant('ERROR.FAILED_TO_UPDATE', {name: this.translate.instant('GRID.TRAINING_STATUS').toLowerCase() + `: ${id}`})))

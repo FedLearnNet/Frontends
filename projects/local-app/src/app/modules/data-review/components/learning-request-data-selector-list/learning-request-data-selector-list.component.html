@@ -52,6 +52,7 @@
               {{ 'DIALOG.ACCEPT_TRAINING.MODEL_VISIBILITY_HINT' | translate }}
             }
           </lib-hint-card>
+          <lib-hint-card>{{ 'MODEL_CO_OWNERSHIP.HINT' | translate }}</lib-hint-card>
         }
       </div>
       <div class="filter-wrapper">
@@ -140,14 +141,20 @@
 
     <button mat-raised-button color="warn" type="submit" (click)="onReject()">{{ 'BUTTON.REJECT' | translate }}</button>
     <span class="spacer"></span>
+    <!-- The site's identity is stored with the resulting model (co-owner), so accepting needs explicit consent. -->
+    <mat-checkbox color="primary" class="co-ownership-consent"
+                  [checked]="coOwnershipConsent()"
+                  (change)="coOwnershipConsent.set($event.checked)">
+      {{ 'MODEL_CO_OWNERSHIP.CONSENT' | translate }}
+    </mat-checkbox>
     <!-- The requester decides: a required public model is accepted as public (the backend rejects a
          private accept), otherwise the model stays private. -->
     @if (data.request.modelNeedToBePublic) {
-      <button mat-raised-button color="primary" type="submit" (click)="onAccept(true)" [disabled]="patientsLoading() || !selectedPatients.hasValue()">
+      <button mat-raised-button color="primary" type="submit" (click)="onAccept(true)" [disabled]="patientsLoading() || !selectedPatients.hasValue() || !coOwnershipConsent()">
         {{ 'BUTTON.ACCEPT_AND_PUBLIC' | translate }}
       </button>
     } @else {
-      <button mat-raised-button color="primary" type="submit" (click)="onAccept(false)" [disabled]="patientsLoading() || !selectedPatients.hasValue()">
+      <button mat-raised-button color="primary" type="submit" (click)="onAccept(false)" [disabled]="patientsLoading() || !selectedPatients.hasValue() || !coOwnershipConsent()">
         {{ 'BUTTON.ACCEPT_AND_PRIVATE' | translate }}
       </button>
     }

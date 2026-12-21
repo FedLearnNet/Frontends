@@ -165,6 +165,7 @@ export class LearningRequestDataSelectorListComponent implements OnInit {
   readonly patientsLoadError = signal<string | null>(null);
   readonly cohortBadgeText = signal('…');
   readonly patientBadgeText = signal('…');
+  readonly coOwnershipConsent = signal(false);
 
   selectedFilter: boolean[] = [];
   searchValue: string;
@@ -256,12 +257,16 @@ export class LearningRequestDataSelectorListComponent implements OnInit {
   }
 
   onAccept(modelCanBePublic: boolean): void {
+    if (!this.coOwnershipConsent()) {
+      return;
+    }
     const updatedRequest = this.getSelectedData();
     this.store.dispatch(TrainingReviewActions.updateStatus({
       id: this.data.request.id,
       status: FederatedLearningRequestStatus.APPROVED,
       requestPatients: updatedRequest,
-      modelCanBePublic: modelCanBePublic
+      modelCanBePublic: modelCanBePublic,
+      coOwnershipConsent: this.coOwnershipConsent()
     }));
     this.dialogRef.close();
   }

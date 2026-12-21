@@ -26,22 +26,40 @@
                                [src]="data.icon" [name]="data.name"/>
 
         <div class="shop-card-text-content">
+          <div class="card-top-row">
+            @if (data.isModel && data.updatedAt) {
+              <span class="model-meta__item" [title]="'STORE_CARD.UPDATED_AT' | translate">
+                <mat-icon>calendar_today</mat-icon>
+                {{ data.updatedAt | date:'mediumDate' }}
+              </span>
+            }
+            <div class="card-top-row__badge">
+              @if (data.isWorkflow) {
+                <lib-app-type-badge [isWorkflow]="true"/>
+              } @else {
+                <lib-app-type-badge [isModel]="data.isModel" [type]="data.app!.type"/>
+              }
+            </div>
+          </div>
           <h4 class="shop-card-title">
             {{ data.name }}
             @if (data.isModel && size() !== 'x-large') {
               <span class="muted">({{ data.app!.name }})</span>
             }
           </h4>
-          @if (data.isWorkflow) {
-            <lib-app-type-badge [isWorkflow]="true"/>
-          } @else {
-            <lib-app-type-badge [isModel]="data.isModel" [type]="data.app!.type"/>
+          @if (data.isModel && data.modelVersion) {
+            <div class="model-meta">
+              <span class="model-meta__item" [title]="'STORE_CARD.VERSION' | translate">
+                <mat-icon>sell</mat-icon>
+                v{{ data.modelVersion }}
+              </span>
+            </div>
           }
           @if (!data.isWorkflow && size() === 'x-large') {
             <lib-app-card-tags [app]="data.app!"/>
           }
           @if (size() !== 'x-small') {
-            <p class="shop-card-desc">{{ data.shortDescription }}</p>
+            <p class="shop-card-desc shop-card-desc--main">{{ data.shortDescription }}</p>
             @if (data.isModel && size() === 'x-large') {
               <mat-divider/>
               <p class="shop-card-desc">{{ data.app!.shortDescription }}</p>

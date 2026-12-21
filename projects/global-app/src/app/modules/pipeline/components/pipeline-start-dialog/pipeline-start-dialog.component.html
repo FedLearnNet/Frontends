@@ -1,0 +1,46 @@
+<lib-closeable-dialog-title [title]="'PIPELINE_START.TITLE' | translate" [allowMaximize]="false"/>
+
+<mat-dialog-content class="content">
+  <p>{{ 'PIPELINE_START.MESSAGE' | translate }}</p>
+
+  @if (data.runModes.length > 1) {
+    <mat-form-field appearance="outline" class="full-width">
+      <mat-label>{{ 'PIPELINE_START.RUN_MODE' | translate }}</mat-label>
+      <mat-select [value]="runMode()" (selectionChange)="runMode.set($event.value)">
+        @for (mode of data.runModes; track mode) {
+          <mat-option [value]="mode">{{ data.runModeLabels[mode] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+
+  @if (data.modelId) {
+    @if (model.isLoading()) {
+      <mat-progress-bar mode="indeterminate"/>
+    } @else if (model.value(); as m) {
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>{{ 'PIPELINE_START.MODEL_NAME' | translate }}</mat-label>
+        <input matInput
+               [value]="modelName()"
+               (input)="modelName.set($any($event.target).value)"
+               [readonly]="!canRename()"
+               [attr.maxlength]="maxLength"
+               required>
+        @if (nameInvalid()) {
+          <mat-hint class="error-hint">{{ 'PIPELINE_START.MODEL_NAME_REQUIRED' | translate }}</mat-hint>
+        } @else {
+          <mat-hint>
+            {{ (canRename() ? 'PIPELINE_START.MODEL_NAME_HINT' : 'PIPELINE_START.MODEL_NAME_READONLY_HINT') | translate }}
+          </mat-hint>
+        }
+      </mat-form-field>
+    }
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>{{ 'BUTTON.CANCEL' | translate }}</button>
+  <button mat-raised-button color="primary" [disabled]="!canStart()" (click)="start()">
+    {{ 'PIPELINE_START.START' | translate }}
+  </button>
+</mat-dialog-actions>

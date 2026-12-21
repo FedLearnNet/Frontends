@@ -225,7 +225,7 @@
   "TRUE": "True",
   "FALSE": "False",
   "SELECT_AN_OPTION": "Select an option",
-  "NO_VERSION": "No Version",
+  "NO_VERSION": "No published version",
   "NO_SUB_MODELS": "No Sub Models",
   "MODEL_IS_PUBLISHED": "Model is published",
   "VERSION_FOR": "Version for",
@@ -835,7 +835,40 @@
     "UPLOADED": "Uploaded",
     "SIZE": "Size",
     "CONTENT_TYPE": "Content Type",
-    "FILE_NAME": "File Name"
+    "FILE_NAME": "File Name",
+    "VERSION_ACTIONS": "Version actions"
+  },
+  "STORE_CARD": {
+    "UPDATED_AT": "Last updated on",
+    "VERSION": "Latest published version"
+  },
+  "PUBLISH_STATUSES": {
+    "PUBLISHED": "Published",
+    "PRIVATE": "Private",
+    "RESTRICTED": "Restricted"
+  },
+  "MODEL_EDIT": {
+    "EDIT_MODEL": "Edit model",
+    "NAME": "Name",
+    "SHORT_DESCRIPTION": "Short description",
+    "LONG_DESCRIPTION": "Long description",
+    "PUBLISH_STATUS": "Publish status"
+  },
+  "PIPELINE_START": {
+    "TITLE": "Start new pipeline",
+    "MESSAGE": "The pipeline builds an image from the latest version and runs in the background. It cannot be stopped once started.",
+    "RUN_MODE": "Run mode",
+    "MODEL_NAME": "Model name",
+    "MODEL_NAME_HINT": "Name of the trained model. You can change it and its descriptions later on the model page.",
+    "MODEL_NAME_READONLY_HINT": "Only the creator of the model can rename it.",
+    "MODEL_NAME_REQUIRED": "Enter a name of at most 255 characters.",
+    "START": "Start pipeline",
+    "MODEL_DETAILS": "Model details"
+  },
+  "MODEL_CO_OWNERSHIP": {
+    "AUTO_APPROVAL_HINT": "Automatically approved trainings make your site a co-owner of the resulting model: saving this counts as your consent to store your site's information with the model.",
+    "HINT": "Accepting makes your site a co-owner of the resulting model. To identify the co-owners, information about your site is stored with the model, so your participation in this training is no longer anonymous.",
+    "CONSENT": "I agree that my site's information is stored with the model to identify it as a co-owner."
   },
   "NETWORK_ACCESS_WARNING": {
     "TITLE": "Tools with network access",

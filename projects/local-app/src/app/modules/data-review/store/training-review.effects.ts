@@ -32,8 +32,8 @@ export class TrainingReviewEffects {
   updateStatus$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(TrainingReviewActions.updateStatus),
-      switchMap(({id, status, requestPatients, modelCanBePublic}) =>
-        this.api.updateTrainingStatus(id, status, requestPatients, modelCanBePublic).pipe(
+      switchMap(({id, status, requestPatients, modelCanBePublic, coOwnershipConsent}) =>
+        this.api.updateTrainingStatus(id, status, requestPatients, modelCanBePublic, coOwnershipConsent).pipe(
           map(updated => TrainingReviewActions.updateStatusSuccess({id, updated})),
           catchError(error => of(TrainingReviewActions.updateStatusFailure({id, error})))
         )

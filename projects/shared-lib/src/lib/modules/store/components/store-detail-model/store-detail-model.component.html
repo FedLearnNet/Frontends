@@ -6,11 +6,6 @@
     <span>  {{ model.name }}</span>
 
     <span class="spacer"></span>
-    @if (model.createdByUser) {
-      <button mat-icon-button>
-        <mat-icon>edit</mat-icon>
-      </button>
-    }
   </mat-toolbar>
   <div class="model">
     <lib-store-card [linkToShop]="false" [storeElement]="storeElement()" size="x-large" />

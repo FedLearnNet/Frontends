@@ -2,5 +2,5 @@
   @if (iconName()) {
     <mat-icon>{{ iconName() }}</mat-icon>
   }
-  <span>{{ formattedType() }}</span>
+  <span>{{ 'PUBLISH_STATUSES.' + typeSafe | translate }}</span>
 </div>
