@@ -8,7 +8,7 @@ import {MatCard, MatCardFooter} from "@angular/material/card";
 import {PlaceholderImageComponent} from "@shared-lib/components/placeholder-image/placeholder-image.component";
 import {RouterLink} from "@angular/router";
 import {AppCardTagsComponent} from "@shared-lib/modules/store/components/app-card-tags/app-card-tags.component";
-import {NgTemplateOutlet} from "@angular/common";
+import {DatePipe, NgTemplateOutlet} from "@angular/common";
 import {AppDto} from "@shared-lib/modules/store/dto/app";
 import {AppDetailDto} from "@shared-lib/modules/store/dto/app-detail";
 import {animate, state, style, transition, trigger} from "@angular/animations";
@@ -29,6 +29,8 @@ interface StoreCardData {
   rating: number;
   image: string;
   app?: AppDto,
+  updatedAt?: Date;
+  modelVersion?: string;
 }
 
 export type StoreCardSize = 'x-small' | 'small' | 'medium' | 'large' | 'x-large';
@@ -49,6 +51,7 @@ export type StoreCardSize = 'x-small' | 'small' | 'medium' | 'large' | 'x-large'
     MatIcon,
     MatDivider,
     DockerImageTagComponent,
+    DatePipe,
   ],
   templateUrl: './store-card.component.html',
   styleUrl: './store-card.component.scss',
@@ -130,7 +133,9 @@ export class StoreCardComponent {
       shortDescription: el.model?.shortDescription ?? el.app!.shortDescription,
       app: isModel ? el.model!.federatedApp : el.app,
       rating: el.app!.average,
-      image: isModel ? "TODO" : el.app?.imageName
+      image: isModel ? "TODO" : el.app?.imageName,
+      updatedAt: isModel ? el.model!.updatedAt : undefined,
+      modelVersion: isModel ? el.model!.lastVersion?.modelVersion : undefined,
     } as StoreCardData;
   });
 

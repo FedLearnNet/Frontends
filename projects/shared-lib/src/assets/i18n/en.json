@@ -838,6 +838,10 @@
     "FILE_NAME": "File Name",
     "VERSION_ACTIONS": "Version actions"
   },
+  "STORE_CARD": {
+    "UPDATED_AT": "Last updated on",
+    "VERSION": "Latest published version"
+  },
   "PUBLISH_STATUSES": {
     "PUBLISHED": "Published",
     "PRIVATE": "Private",

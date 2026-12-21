@@ -223,6 +223,10 @@
     "NO_MEMBERS_TITLE": "Noch keine Mitglieder",
     "NO_MEMBERS_SUBTITLE": "Füge einen lokalen Benutzer hinzu, um diese Kohorte zu verwalten."
   },
+  "STORE_CARD": {
+    "UPDATED_AT": "Zuletzt aktualisiert am",
+    "VERSION": "Neueste veröffentlichte Version"
+  },
   "PUBLISH_STATUSES": {
     "PUBLISHED": "Veröffentlicht",
     "PRIVATE": "Privat",

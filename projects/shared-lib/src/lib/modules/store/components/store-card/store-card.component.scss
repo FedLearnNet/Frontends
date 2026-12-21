@@ -13,6 +13,7 @@
   --card-desc-font-size: 0.875rem;
 
   --card-content-gap: 16px;
+  --card-label-height: 24px; // every label on the card: type, tags, status, date, version
   --card-text-gap: 4px;
 
   --card-transition: all 300ms cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -40,6 +41,36 @@
   }
 }
 
+// One compact size for all labels on the card (type, tags, certification, publish and image status).
+// :host outranks the badges' own size rules such as .status-badge.small.
+:host .shop-card ::ng-deep {
+  .type-badge,
+  .badge:not(.wrap),
+  .status-badge {
+    height: var(--card-label-height);
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 0.75rem;
+
+    mat-icon {
+      font-size: 14px;
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .type-badge .support-fl {
+    width: 18px;
+    height: 18px;
+
+    mat-icon {
+      font-size: 12px;
+      width: 12px;
+      height: 12px;
+    }
+  }
+}
+
 .shop-card-main-content {
   display: flex;
   gap: var(--card-content-gap);
@@ -50,6 +81,37 @@
   flex-direction: column;
   gap: var(--card-text-gap);
   flex-grow: 1;
+  align-self: stretch; // full width in the column layouts too, so the badge can sit at the right edge
+  min-width: 0;
+}
+
+.card-top-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap; // date and badge share one line
+  gap: 8px;
+  margin-bottom: 4px;
+
+  .model-meta__item {
+    flex-shrink: 0;
+  }
+
+  &__badge {
+    margin-left: auto; // stays on the right with or without a date
+    min-width: 0;
+    display: flex;
+
+    // a long type name is cut instead of pushing the badge onto a second line
+    ::ng-deep .type-badge {
+      max-width: 100%;
+      min-width: 0;
+
+      > span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+    }
+  }
 }
 
 .img-wrp {
@@ -72,6 +134,37 @@
   }
 }
 
+// Model facts set apart from the filled pastel badges and the grey text: outlined, square, dark ink.
+.model-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0;
+}
+
+.model-meta__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: var(--card-label-height);
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 1px solid var(--card-title-color);
+  border-radius: 4px;
+  background-color: var(--card-bg-color);
+  color: var(--card-title-color);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
 .shop-card-desc,
 .shop-card-subdesc {
   margin: 0;
@@ -83,6 +176,11 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+// breathing room between the name block and the description
+.shop-card-desc--main {
+  margin-top: 8px;
 }
 
 .shop-card-subdesc {
