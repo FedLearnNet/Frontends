@@ -2,6 +2,12 @@
   <header class="detail-header">
     <h2>Model variant</h2>
     <lib-status-badge [type]="modelSubStatusToBadgeStatus(modelSub().status)" />
+    @if (showModelLink() && modelSub().modelId) {
+      <a mat-stroked-button class="model-link" [routerLink]="['/model', modelSub().modelId]">
+        <mat-icon>open_in_new</mat-icon>
+        {{ 'PIPELINE_START.MODEL_DETAILS' | translate }}
+      </a>
+    }
   </header>
 
   <section class="info-grid">
@@ -94,7 +100,7 @@
 
   <section class="content-section">
     <h3>Pipelines</h3>
-    <app-pipeline-list [modelSubId]="modelSub().id" />
+    <app-pipeline-list [modelSubId]="modelSub().id" [modelId]="modelSub().modelId" />
   </section>
 
 </div>

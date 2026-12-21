@@ -36,6 +36,6 @@ export interface PipelineCreateDTO {
   runMode?: PipelineRunMode;
   modelSubId?: number;
   appVersionId?: number;
-
+  modelName?: string;
   autoStart?: boolean;
 }

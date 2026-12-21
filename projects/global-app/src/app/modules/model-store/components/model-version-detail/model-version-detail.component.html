@@ -101,7 +101,7 @@
   <div class="detail-pane">
     @if (previewedSubModel(); as subModel) {
 
-      <app-model-version-sub-detail [modelSub]="subModel" />
+      <app-model-version-sub-detail [modelSub]="subModel" [showModelLink]="false" />
 
     } @else {
       <div class="placeholder-text">

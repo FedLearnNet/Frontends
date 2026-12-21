@@ -11,11 +11,13 @@ import {MatInputModule} from "@angular/material/input";
 import {MatSelectModule} from "@angular/material/select";
 import {MatButtonModule} from "@angular/material/button";
 import {MatMenuModule} from "@angular/material/menu";
-import {FormsModule} from "@angular/forms";
 import {DatePipe} from "@angular/common";
 import {PipelineDetailDialogComponent} from "../pipeline-detail-dialog/pipeline-detail-dialog.component";
-import {ConfirmDialogComponent} from "@shared-lib/components/confirm-dialog/confirm-dialog.component";
-import {TranslateService} from "@ngx-translate/core";
+import {
+  PipelineStartDialogComponent,
+  PipelineStartDialogData,
+  PipelineStartDialogResult
+} from "../pipeline-start-dialog/pipeline-start-dialog.component";
 import {StatusBadgeComponent} from "@shared-lib/components/status-badge/status-badge.component";
 import {pipelineStatusToBadgeStatus} from "@shared-lib/utils/badge-status.helper";
 import {SseRefreshBtnComponent} from "@shared-lib/components/sse-refresh-btn/sse-refresh-btn.component";
@@ -25,7 +27,7 @@ import {BtnComponent} from "@shared-lib/components/btn/btn.component";
   selector: 'app-pipeline-list',
   imports: [MatButtonModule,
     MatChipsModule, MatFormFieldModule,
-    MatInputModule, MatSelectModule, MatMenuModule, MatDialogModule, FormsModule, DatePipe, StatusBadgeComponent, SseRefreshBtnComponent, BtnComponent],
+    MatInputModule, MatSelectModule, MatMenuModule, MatDialogModule, DatePipe, StatusBadgeComponent, SseRefreshBtnComponent, BtnComponent],
   templateUrl: './pipeline-list.component.html',
   styleUrl: './pipeline-list.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,9 +35,10 @@ import {BtnComponent} from "@shared-lib/components/btn/btn.component";
 export class PipelineListComponent implements OnInit {
   private readonly store: Store = inject(Store);
   private readonly dialog: MatDialog = inject(MatDialog);
-  private readonly translate: TranslateService = inject(TranslateService);
 
   modelSubId = input<number | undefined>();
+  // the trained model of modelSubId; lets its creator rename it when starting a pipeline
+  modelId = input<number | undefined>();
   appVersionId = input<number | undefined>();
   appId = input<number | undefined>();
 
@@ -105,24 +108,29 @@ export class PipelineListComponent implements OnInit {
     if (!this.runModes().includes(this.runMode())) {
       this.runMode.set(PipelineRunMode.BUILD_ONLY);
     }
-    const toCreate: PipelineCreateDTO = {
-      pipelineType: pipelineType,
-      runMode: this.runMode(),
-      modelSubId: this.modelSubId(),
-      appVersionId: this.appVersionId(),
-      autoStart: true
-    }
-    const dialogRef = this.dialog.open(ConfirmDialogComponent, {
-      data: {
-        title: this.translate.instant('DIALOG.CREATE_PIPELINE.TITLE'),
-        message: `${this.translate.instant('DIALOG.CREATE_PIPELINE.MESSAGE')} Mode: ${pipelineRunModeLabels[this.runMode()]}.`,
-        dismissButtonText: this.translate.instant('BUTTON.CANCEL'),
-        confirmButtonText: this.translate.instant('BUTTON.CREATE'),
-      },
-    });
+    const dialogRef = this.dialog.open<PipelineStartDialogComponent, PipelineStartDialogData, PipelineStartDialogResult>(
+      PipelineStartDialogComponent, {
+        width: '560px',
+        autoFocus: false,
+        data: {
+          runModes: this.runModes(),
+          runMode: this.runMode(),
+          runModeLabels: this.runModeOptionLabels,
+          modelId: pipelineType === PipelineType.MODEL ? this.modelId() : undefined,
+        },
+      });
 
     dialogRef.afterClosed().subscribe((result) => {
       if (!result) return;
+      this.runMode.set(result.runMode);
+      const toCreate: PipelineCreateDTO = {
+        pipelineType: pipelineType,
+        runMode: result.runMode,
+        modelSubId: this.modelSubId(),
+        appVersionId: this.appVersionId(),
+        modelName: result.modelName,
+        autoStart: true
+      };
       this.store.dispatch(createPipeline({request: toCreate}));
     });
   }

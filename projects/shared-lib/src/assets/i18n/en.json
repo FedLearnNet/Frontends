@@ -837,6 +837,17 @@
     "CONTENT_TYPE": "Content Type",
     "FILE_NAME": "File Name"
   },
+  "PIPELINE_START": {
+    "TITLE": "Start new pipeline",
+    "MESSAGE": "The pipeline builds an image from the latest version and runs in the background. It cannot be stopped once started.",
+    "RUN_MODE": "Run mode",
+    "MODEL_NAME": "Model name",
+    "MODEL_NAME_HINT": "Name of the trained model. You can change it and its descriptions later on the model page.",
+    "MODEL_NAME_READONLY_HINT": "Only the creator of the model can rename it.",
+    "MODEL_NAME_REQUIRED": "Enter a name of at most 255 characters.",
+    "START": "Start pipeline",
+    "MODEL_DETAILS": "Model details"
+  },
   "MODEL_CO_OWNERSHIP": {
     "AUTO_APPROVAL_HINT": "Automatically approved trainings make your site a co-owner of the resulting model: saving this counts as your consent to store your site's information with the model.",
     "HINT": "Accepting makes your site a co-owner of the resulting model. To identify the co-owners, information about your site is stored with the model, so your participation in this training is no longer anonymous.",
