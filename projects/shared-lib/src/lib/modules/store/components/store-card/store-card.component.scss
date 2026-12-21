@@ -41,9 +41,10 @@
   }
 }
 
-// One compact size for all labels on the card (type, tags, certification, publish and image status).
+// One compact size for the labels in the text and the footer (type, tags, certification, publish and image status).
 // :host outranks the badges' own size rules such as .status-badge.small.
-:host .shop-card ::ng-deep {
+:host .shop-card-text-content ::ng-deep,
+:host .app-card-footer ::ng-deep {
   .type-badge,
   .badge:not(.wrap),
   .status-badge {
