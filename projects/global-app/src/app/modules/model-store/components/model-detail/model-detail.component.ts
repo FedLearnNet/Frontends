@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, signal} from '@angular/core';
 import {ModelDto} from "@shared-lib/modules/app-execution/dto/model";
 import {MatFormFieldModule} from "@angular/material/form-field";
 import {MatTabsModule} from "@angular/material/tabs";
@@ -64,6 +64,14 @@ export class ModelDetailComponent {
 
   readonly publishStatuses = Object.values(ModelPublishStatus);
 
+  protected readonly maxLength = {name: 255, shortDescription: 500, longDescription: 20000} as const;
+
+  readonly canSave = computed(() =>
+    this.isFilled(this.draftName(), this.maxLength.name)
+    && this.isFilled(this.draftShortDescription(), this.maxLength.shortDescription)
+    && this.isFilled(this.draftLongDescription(), this.maxLength.longDescription)
+    && !!this.draftPublishStatus());
+
   setSelectedIndex(index: number): void {
     this.selectedIndex.set(index);
   }
@@ -72,8 +80,9 @@ export class ModelDetailComponent {
     const m = this.model();
     if (!m) return;
     this.draftName.set(m.name ?? '');
-    this.draftShortDescription.set(m.shortDescription ?? '');
-    this.draftLongDescription.set(m.longDescription ?? '');
+    // A model created by a training has no descriptions yet: start from those of the tool it was trained with.
+    this.draftShortDescription.set(this.prefill(m.shortDescription, m.federatedApp?.shortDescription, this.maxLength.shortDescription));
+    this.draftLongDescription.set(this.prefill(m.longDescription, m.federatedApp?.longDescription, this.maxLength.longDescription));
     this.draftPublishStatus.set(m.publishStatus);
     this.isEditing.set(true);
     this.setSelectedIndex(0);
@@ -81,14 +90,14 @@ export class ModelDetailComponent {
 
   saveEdit(): void {
     const m = this.model();
-    if (!m) return;
+    if (!m || !this.canSave()) return;
     this.store.dispatch(updateModel({
       id: m.id,
       dto: {
         ...m,
-        name: this.draftName(),
-        shortDescription: this.draftShortDescription(),
-        longDescription: this.draftLongDescription(),
+        name: this.draftName().trim(),
+        shortDescription: this.draftShortDescription().trim(),
+        longDescription: this.draftLongDescription().trim(),
         publishStatus: this.draftPublishStatus(),
       } as ModelDto,
     }));
@@ -97,6 +106,16 @@ export class ModelDetailComponent {
 
   cancelEdit(): void {
     this.isEditing.set(false);
+  }
+
+  private prefill(value: string | undefined, fallback: string | undefined, maxLength: number): string {
+    const own = value?.trim();
+    return own ? value! : (fallback?.trim() ?? '').slice(0, maxLength);
+  }
+
+  private isFilled(value: string, maxLength: number): boolean {
+    const trimmed = value.trim();
+    return trimmed.length > 0 && trimmed.length <= maxLength;
   }
 
   versionChanged(version: any): void {

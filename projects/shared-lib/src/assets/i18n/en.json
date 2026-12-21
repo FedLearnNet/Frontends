@@ -225,7 +225,7 @@
   "TRUE": "True",
   "FALSE": "False",
   "SELECT_AN_OPTION": "Select an option",
-  "NO_VERSION": "No Version",
+  "NO_VERSION": "No published version",
   "NO_SUB_MODELS": "No Sub Models",
   "MODEL_IS_PUBLISHED": "Model is published",
   "VERSION_FOR": "Version for",
@@ -835,7 +835,20 @@
     "UPLOADED": "Uploaded",
     "SIZE": "Size",
     "CONTENT_TYPE": "Content Type",
-    "FILE_NAME": "File Name"
+    "FILE_NAME": "File Name",
+    "VERSION_ACTIONS": "Version actions"
+  },
+  "PUBLISH_STATUSES": {
+    "PUBLISHED": "Published",
+    "PRIVATE": "Private",
+    "RESTRICTED": "Restricted"
+  },
+  "MODEL_EDIT": {
+    "EDIT_MODEL": "Edit model",
+    "NAME": "Name",
+    "SHORT_DESCRIPTION": "Short description",
+    "LONG_DESCRIPTION": "Long description",
+    "PUBLISH_STATUS": "Publish status"
   },
   "PIPELINE_START": {
     "TITLE": "Start new pipeline",

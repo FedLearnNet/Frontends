@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, input} from '@angular/core';
+import {TranslatePipe} from "@ngx-translate/core";
 import {MatIcon} from "@angular/material/icon";
 import {MatTooltip} from "@angular/material/tooltip";
 
@@ -10,7 +11,8 @@ export type PublishBadgeSize = 'SMALL' | 'MEDIUM' | 'LARGE';
   selector: 'lib-publish-badge',
   imports: [
     MatIcon,
-    MatTooltip
+    MatTooltip,
+    TranslatePipe
   ],
   templateUrl: './publish-badge.component.html',
   styleUrl: './publish-badge.component.scss',
@@ -28,8 +30,6 @@ export class PublishBadgeComponent {
   className = computed(() =>
     `status-badge ${this.typeClassName()} ${this.size().toLowerCase()} ${this.animate() ? 'animated' : ''} ${this.warning() ? 'warning' : ''}`
   );
-
-  formattedType = computed(() => this.typeSafe.charAt(0).toUpperCase() + this.typeSafe.slice(1).toLowerCase());
 
   iconName = computed(() => {
     if (this.warning()) {

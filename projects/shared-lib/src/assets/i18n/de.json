@@ -108,7 +108,10 @@
     "RETRY": "Erneut versuchen",
     "STOP_IMPORT": "Import abbrechen",
     "CLOSE_KEEP_RUNNING": "Schließen, Import läuft weiter",
-    "CONTINUE_WITH_AI": "Mit KI fortfahren"
+    "CONTINUE_WITH_AI": "Mit KI fortfahren",
+    "VIEW": "Ansehen",
+    "SELECT": "Auswählen",
+    "VIEW_JSON": "JSON ansehen"
   },
   "PIVOT_TABLE": "Tabelle pivotieren",
   "PIVOT_VALUE_COLUMN": "Spalte mit Feldnamen",
@@ -196,7 +199,15 @@
     "AUTOMATIC_TRAINING_ACCESS": "Automatischer Trainings-Zugang",
     "AUTOMATIC_STATISTICS_ACCESS": "Automatischer Statistik-Zugang",
     "AUTOMATIC_METRICS_ACCESS": "Automatischer Metrik-Zugang",
-    "COLUMN_TO_OVERRIDE": "Vorhandene Spalte überschreiben"
+    "COLUMN_TO_OVERRIDE": "Vorhandene Spalte überschreiben",
+    "VERSIONS": "Versionen",
+    "RIGHTS": "Rechte",
+    "VERSION_ACTIONS": "Versionsaktionen",
+    "LATEST_CHANGES": "Letzte Änderungen",
+    "CURRENT": "Aktuell",
+    "PUBLISH_STATUS": "Veröffentlichungsstatus",
+    "SELECTED_MODEL": "Ausgewähltes Modell",
+    "CHANGELOG": "Änderungsprotokoll"
   },
   "COHORT_MEMBERS": {
     "TITLE": "Mitglieder",
@@ -211,6 +222,19 @@
     "MEMBER_DELETED": "Kohortenmitglied gelöscht",
     "NO_MEMBERS_TITLE": "Noch keine Mitglieder",
     "NO_MEMBERS_SUBTITLE": "Füge einen lokalen Benutzer hinzu, um diese Kohorte zu verwalten."
+  },
+  "PUBLISH_STATUSES": {
+    "PUBLISHED": "Veröffentlicht",
+    "PRIVATE": "Privat",
+    "RESTRICTED": "Eingeschränkt"
+  },
+  "NO_VERSION": "Keine Version",
+  "MODEL_EDIT": {
+    "EDIT_MODEL": "Modell bearbeiten",
+    "NAME": "Name",
+    "SHORT_DESCRIPTION": "Kurzbeschreibung",
+    "LONG_DESCRIPTION": "Ausführliche Beschreibung",
+    "PUBLISH_STATUS": "Veröffentlichungsstatus"
   },
   "PIPELINE_START": {
     "TITLE": "Neue Pipeline starten",

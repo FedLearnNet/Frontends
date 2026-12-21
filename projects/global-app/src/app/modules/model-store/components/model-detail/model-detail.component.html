@@ -10,15 +10,15 @@
   @if (model(); as m) {
     <div suffix class="header-actions">
       @if (isEditing()) {
-        <button mat-raised-button color="primary" (click)="saveEdit()">
+        <button mat-raised-button color="primary" (click)="saveEdit()" [disabled]="!canSave()">
           <mat-icon>save</mat-icon>
-          Save
+          {{ 'BUTTON.SAVE' | translate }}
         </button>
-        <button mat-icon-button (click)="cancelEdit()" matTooltip="Cancel">
+        <button mat-icon-button (click)="cancelEdit()" [matTooltip]="'BUTTON.CANCEL' | translate">
           <mat-icon>close</mat-icon>
         </button>
       } @else if (m.createdByUser) {
-        <button mat-icon-button (click)="startEdit()" matTooltip="Edit model">
+        <button mat-icon-button (click)="startEdit()" [matTooltip]="'MODEL_EDIT.EDIT_MODEL' | translate">
           <mat-icon>edit</mat-icon>
         </button>
       }
@@ -52,36 +52,42 @@
           @if (isEditing()) {
             <div class="edit-form">
               <mat-form-field appearance="outline">
-                <mat-label>Name</mat-label>
+                <mat-label>{{ 'MODEL_EDIT.NAME' | translate }}</mat-label>
                 <input matInput
+                       required
+                       [attr.maxlength]="maxLength.name"
                        [value]="draftName()"
                        (input)="draftName.set($any($event.target).value)"
-                       placeholder="Name">
+                       [placeholder]="'MODEL_EDIT.NAME' | translate">
               </mat-form-field>
 
               <mat-form-field appearance="outline">
-                <mat-label>Short Description</mat-label>
+                <mat-label>{{ 'MODEL_EDIT.SHORT_DESCRIPTION' | translate }}</mat-label>
                 <input matInput
+                       required
+                       [attr.maxlength]="maxLength.shortDescription"
                        [value]="draftShortDescription()"
                        (input)="draftShortDescription.set($any($event.target).value)"
-                       placeholder="Short description">
+                       [placeholder]="'MODEL_EDIT.SHORT_DESCRIPTION' | translate">
               </mat-form-field>
 
               <mat-form-field appearance="outline">
-                <mat-label>Long Description</mat-label>
+                <mat-label>{{ 'MODEL_EDIT.LONG_DESCRIPTION' | translate }}</mat-label>
                 <textarea matInput
                           rows="8"
+                          required
+                          [attr.maxlength]="maxLength.longDescription"
                           [value]="draftLongDescription()"
                           (input)="draftLongDescription.set($any($event.target).value)"
-                          placeholder="Long description"></textarea>
+                          [placeholder]="'MODEL_EDIT.LONG_DESCRIPTION' | translate"></textarea>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
-                <mat-label>Publish Status</mat-label>
-                <mat-select [value]="draftPublishStatus()"
+                <mat-label>{{ 'MODEL_EDIT.PUBLISH_STATUS' | translate }}</mat-label>
+                <mat-select required [value]="draftPublishStatus()"
                             (selectionChange)="draftPublishStatus.set($event.value)">
                   @for (status of publishStatuses; track status) {
-                    <mat-option [value]="status">{{ status }}</mat-option>
+                    <mat-option [value]="status">{{ 'PUBLISH_STATUSES.' + status | translate }}</mat-option>
                   }
                 </mat-select>
               </mat-form-field>
